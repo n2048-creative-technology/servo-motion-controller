@@ -60,8 +60,8 @@ What it does:
 
 - Lists and connects to serial ports (115200 baud, matching the Master).
 - Polls the Master's known-node table (`{"cmd":"list"}`) every 2s and shows
-  it in a table — pan, tilt, light state, and how long ago each Node last
-  heartbeat-ed.
+  it in a table — each Node's name and id (names need firmware 2.5.0+), pan,
+  tilt, light state, and how long ago each Node last heartbeat-ed.
 - Select one or more rows in that table (ctrl/shift-click) to target them,
   or check **All nodes** to broadcast; a fallback node-ID field covers
   targeting a Node that hasn't reported in yet.

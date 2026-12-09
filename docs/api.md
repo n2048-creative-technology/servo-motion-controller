@@ -30,7 +30,7 @@ Base URL: `http://192.168.4.1` while connected to the device's AP.
 | POST | `/api/settings` | any subset of the GET shape (`ap.password` only if changing it) | persists to NVS; servo calibration changes take effect immediately, `network.*` changes need a reboot (see `/api/reboot`) |
 | POST | `/api/settings/reset` | — | restores factory defaults (only recovery path if AP credentials are forgotten) |
 | POST | `/api/reboot` | — | applies pending AP credential / network-mode changes via `ESP.restart()` |
-| GET | `/api/network/nodes` | — | `{nodes:[{id,x,y,relay,age_ms}, ...]}` — a Master's in-RAM table of Nodes it has heard an ESP-NOW heartbeat from (`x`/`y`/`relay` are each Node's actual state, however it was set); empty list on Standalone/Node boards |
+| GET | `/api/network/nodes` | — | `{master:{name,role:"master"}, nodes:[{id,name,x,y,relay,age_ms}, ...]}` — `master` is the board answering (its own AP SSID as `name`); `nodes` is a Master's in-RAM table of Nodes it has heard an ESP-NOW heartbeat from (`name` is each Node's own AP SSID, 2.5.0+; `x`/`y`/`relay` are each Node's actual state, however it was set); empty list on Standalone/Node boards |
 
 `mode` is one of `idle`, `manual`, `recording`, `pattern`, `sequence`, `network`
 (`network` = last moved by a wireless command from a Master, Node boards only).

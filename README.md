@@ -94,11 +94,29 @@ different mechanical range.
 
 Requires [PlatformIO](https://platformio.org/) (`pio` CLI).
 
-**Pin the platform first**: `platform = espressif32` in `platformio.ini` is
-unpinned, and the current release of it no longer compiles `NetworkLink.cpp`
-(ESP-NOW callback signature change in arduino-esp32 3.x — see Known
-limitations at the end). Use `platform = espressif32@6.10.0`, the version this
-was developed and flashed with.
+The platform is pinned to `espressif32@6.10.0` in `platformio.ini`, the
+version this was developed and flashed with. Newer releases (arduino-esp32
+3.x) no longer compile `NetworkLink.cpp`; see Known limitations at the end.
+
+### Flashing a Master and a Node
+
+Each board's role and identity can be baked in at build time from a dotenv
+file, so no web UI setup is needed after flashing. Ready-made profiles live in
+`firmware/config/` (see [docs/env-config.md](docs/env-config.md) for every
+variable):
+
+```bash
+cd firmware
+SMC_ENV_FILE=config/master.env pio run -e seeed_xiao_esp32c3 -t upload -t uploadfs --upload-port /dev/ttyACM0
+SMC_ENV_FILE=config/node.env   pio run -e seeed_xiao_esp32c3 -t upload -t uploadfs --upload-port /dev/ttyACM1
+```
+
+For more Nodes, copy `config/node.env` and give each one its own
+`SMC_NODE_ID` and `SMC_NAME`. All boards in a rig need the same
+`SMC_WIFI_CHANNEL` and the same firmware version. On Linux, if esptool
+reports that a `/dev/ttyACM*` port "doesn't exist", your user probably lacks
+permission to open it. Add yourself to the port's group (`uucp` on Arch,
+`dialout` on Debian/Ubuntu) and log in again.
 
 ```bash
 cd firmware
@@ -228,7 +246,17 @@ Settings → Network, all three modes:
   Node(s) loop a sequence saved on their own flash (type the name — the
   Master's own saved names are suggested) and **Stop on Nodes** halts them;
   each Node's reply (playing / no such sequence / busy recording) is listed
-  underneath. Handy
+  underneath.
+
+  **Names in the device list (2.5.0+):** every Node sends its own name (its
+  AP SSID, set with `SMC_NAME` or in Settings) in its heartbeat. The Master's
+  Settings → Network table lists the Master itself first, marked `master`,
+  then each Node by name and id, for example `ServoRig-Node-1 / node 1`. The
+  Target card, the serial `{"cmd":"list"}` reply and both PC GUIs show the
+  same names. The Master is reported as its own `master` entry, never inside
+  the `nodes` list, so tools that turn that list into target ids can't
+  address it. This changed the ESP-NOW packet (`NET_PACKET_VERSION` 7), so
+  the Master and every Node must run 2.5.0 or newer. Handy
   for driving the rig by hand from a phone without any PC involved at all;
   the serial bridge above is for scripted/external control.
 
@@ -334,17 +362,16 @@ rather than misbehave.
   `ESP32Servo` are meaningfully sized libraries on a 1.25MB app partition. If
   you add more features and hit the ceiling, look at a non-OTA partition
   table (`board_build.partitions`) to reclaim the unused second OTA app slot.
-- **`platform = espressif32` is unpinned in `platformio.ini`, and the current
-  release of it no longer builds this firmware.** arduino-esp32 3.x /
+- **The firmware only builds on `espressif32` 6.x, so `platformio.ini` pins
+  `espressif32@6.10.0`. The current release no longer builds it.** arduino-esp32 3.x /
   ESP-IDF 5.x changed the ESP-NOW receive callback signature, so
   `NetworkLink.cpp`'s `esp_now_register_recv_cb(onRecvTrampoline)` fails to
   compile: `invalid conversion from 'void (*)(const uint8_t*, const uint8_t*,
   int)' to 'esp_now_recv_cb_t'` (the callback now takes a
   `const esp_now_recv_info*` first argument, carrying the sender MAC in
   `->src_addr`). This project was developed against **espressif32 6.10.0**,
-  which is still installed here and builds cleanly. Until the trampoline is
-  ported, pin it — `platform = espressif32@6.10.0` in `[env]` — or update the
-  callback signature. Everything else in this repo (the web UI filesystem
+  which builds cleanly. To move to a newer platform, port the trampoline to
+  the new callback signature first, then lift the pin. Everything else in this repo (the web UI filesystem
   image included) builds on either.
 - Master/Node mode is build-verified (`pio run` / `-t buildfs` both succeed)
   and boards on hand have been flashed and boot-confirmed over serial
