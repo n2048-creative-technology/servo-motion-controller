@@ -76,4 +76,8 @@ private:
   // exist yet. See Config.h's NET_IDENTITY_NVS_KEY comment.
   void loadNetworkIdentity();
   void saveNetworkIdentity();
+  // Copies any SMC_* build-time values (see Config.h) over settings_ and
+  // saves them, once per new build configuration (or every boot with
+  // SMC_FORCE=1).
+  void applyEnvOverrides();
 };

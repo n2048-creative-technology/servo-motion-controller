@@ -87,6 +87,11 @@ different mechanical range.
 
 ## Build & flash
 
+> **Configure via environment variables:** mode (master/node/standalone), name,
+> node id, AP credentials, motion limits, autostart and more can be baked in at
+> build time with `SMC_*` variables or a dotenv file. See
+> [docs/env-config.md](docs/env-config.md).
+
 Requires [PlatformIO](https://platformio.org/) (`pio` CLI).
 
 **Pin the platform first**: `platform = espressif32` in `platformio.ini` is
