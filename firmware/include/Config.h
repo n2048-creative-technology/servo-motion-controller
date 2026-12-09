@@ -185,11 +185,14 @@ static constexpr uint16_t DNS_PORT = 53;
 // tell Nodes to play/stop their own saved sequences (remote_play/remote_stop).
 // 2.4.0: the same from the Master's web UI (/api/network/play|stop), and a
 // remote play/stop releases the Master's own live control of that Node.
-static constexpr const char *FIRMWARE_VERSION = "2.4.0";
+// 2.5.0: Nodes announce their name (AP SSID) in HELLO; the Master lists
+// itself and every Node by name.
+static constexpr const char *FIRMWARE_VERSION = "2.5.0";
 
 // ---- Master/Node network (ESP-NOW) ----
 static constexpr uint8_t NET_PACKET_MAGIC = 0xE5;
-static constexpr uint8_t NET_PACKET_VERSION = 6; // v6: CMD/HELLO carry both servo axes (X and Y)
+static constexpr uint8_t NET_PACKET_VERSION = 7; // v6: CMD/HELLO carry both servo axes (X and Y); v7: HELLO carries the sender's name
+static constexpr uint8_t NET_NAME_LEN = 33; // board name = AP SSID (32 chars) + null terminator
 static constexpr uint8_t NET_BROADCAST_NODE = 0; // targetNode value meaning "all nodes"
 static constexpr uint8_t NET_NODE_ID_MIN = 1;
 static constexpr uint8_t NET_NODE_ID_MAX = 250;

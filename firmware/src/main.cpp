@@ -98,7 +98,7 @@ void setup() {
   Serial.printf("[SELFTEST] wifi AP %s ssid=%s ip=%s\n", apOk ? "up" : "FAILED", settings.apSsid,
                 WiFi.softAPIP().toString().c_str());
 
-  networkLink.begin(settings.networkMode, settings.nodeId);
+  networkLink.begin(settings.networkMode, settings.nodeId, settings.apSsid);
 
   // MASTER drives selected Node(s) over ESP-NOW instead of a local servo, so
   // PlaybackEngine's jog/pattern/sequence logic is repointed at a

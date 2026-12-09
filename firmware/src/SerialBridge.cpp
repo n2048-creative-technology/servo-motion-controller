@@ -135,6 +135,11 @@ void SerialBridge::handleLine(const char *line) {
   if (strcmp(cmd, "list") == 0) {
     JsonDocument out;
     out["type"] = "nodes";
+    // The Master itself, kept out of "nodes" so PC tools that turn that list
+    // into target ids never address it.
+    JsonObject master = out["master"].to<JsonObject>();
+    master["name"] = network_->name();
+    master["role"] = "master";
     JsonArray nodes = out["nodes"].to<JsonArray>();
     const KnownNode *known = network_->knownNodes();
     const uint32_t now = millis();
@@ -146,6 +151,7 @@ void SerialBridge::handleLine(const char *line) {
       n["y"] = known[i].angleY;
       n["relay"] = known[i].relayOn;
       n["age_ms"] = now - known[i].lastSeenMs;
+      n["name"] = known[i].name;
     }
     String outStr;
     serializeJson(out, outStr);

@@ -59,6 +59,9 @@ struct NetPacket {
   // HELLO: the sender's own current relay state, so a Master's node table
   // (and the PC tools reading it) can show each Node's actual light.
   uint8_t relayOn = 0;
+  // HELLO: the sender's own name (its AP SSID), so the Master can list Nodes
+  // by name rather than bare id.
+  char name[NET_NAME_LEN] = {0};
 };
 
 static constexpr uint8_t NET_PACKET_TYPE_CMD = 1;
@@ -122,6 +125,7 @@ struct KnownNode {
   bool relayOn = false;
   uint32_t lastSeenMs = 0;
   bool inUse = false;
+  char name[NET_NAME_LEN] = {0}; // from its HELLO; empty if it never sent one
 };
 
 // Master: the last angle sent to a given target (a specific node id, or 0
@@ -142,7 +146,10 @@ struct LastCommand {
 class NetworkLink {
 public:
   // No-op when mode == STANDALONE.
-  void begin(OperatingMode mode, uint8_t nodeId);
+  // name: this board's own name (its AP SSID) — sent in a Node's HELLO, and
+  // reported by a Master as itself in node lists.
+  void begin(OperatingMode mode, uint8_t nodeId, const char *name);
+  const char *name() const { return name_; }
 
   // Call every loop() iteration. Sends the periodic HELLO heartbeat in NODE
   // mode, and in MASTER mode re-sends any target's last command that's
@@ -257,6 +264,7 @@ public:
 private:
   OperatingMode mode_ = OperatingMode::STANDALONE;
   uint8_t nodeId_ = 0;
+  char name_[NET_NAME_LEN] = {0};
   uint32_t lastHelloMs_ = 0;
   float localX_ = 0.0f;
   float localY_ = 0.0f;
@@ -344,7 +352,8 @@ private:
   bool pendingSeqHalt_ = false;
 
   const LastCommand *findLastCommand(uint8_t targetNode) const;
-  void recordHello(uint8_t fromNodeId, float angleX, float angleY, bool relayOn, uint32_t now);
+  void recordHello(uint8_t fromNodeId, float angleX, float angleY, bool relayOn, const char *name,
+                   uint32_t now);
   void recordLastCommand(uint8_t targetNode, float angleX, float angleY, bool relayOn, uint32_t now);
   bool transmitCommand(uint8_t targetNode, float angleX, float angleY, bool relayOn);
   void resendDueCommands(uint32_t now);

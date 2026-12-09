@@ -28,9 +28,11 @@ void onRecvTrampoline(const uint8_t *mac, const uint8_t *data, int len) {
 const uint8_t kBroadcastMac[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 } // namespace
 
-void NetworkLink::begin(OperatingMode mode, uint8_t nodeId) {
+void NetworkLink::begin(OperatingMode mode, uint8_t nodeId, const char *name) {
   mode_ = mode;
   nodeId_ = nodeId;
+  strncpy(name_, name ? name : "", sizeof(name_) - 1);
+  name_[sizeof(name_) - 1] = '\0';
   if (mode_ == OperatingMode::STANDALONE) return;
 
   g_instance = this;
@@ -73,6 +75,7 @@ void NetworkLink::loopTick(uint32_t now) {
     pkt.angleX = localX_;
     pkt.angleY = localY_;
     pkt.relayOn = localRelay_ ? 1 : 0;
+    memcpy(pkt.name, name_, sizeof(pkt.name));
     esp_now_send(kBroadcastMac, reinterpret_cast<const uint8_t *>(&pkt), sizeof(pkt));
   } else if (mode_ == OperatingMode::MASTER) {
     resendDueCommands(now);
@@ -321,7 +324,7 @@ void NetworkLink::resendDueCommands(uint32_t now) {
 }
 
 void NetworkLink::recordHello(uint8_t fromNodeId, float angleX, float angleY, bool relayOn,
-                              uint32_t now) {
+                              const char *name, uint32_t now) {
   int freeSlot = -1;
   for (uint8_t i = 0; i < NET_MAX_TRACKED_NODES; i++) {
     if (knownNodes_[i].inUse && knownNodes_[i].id == fromNodeId) {
@@ -329,6 +332,9 @@ void NetworkLink::recordHello(uint8_t fromNodeId, float angleX, float angleY, bo
       knownNodes_[i].angleY = angleY;
       knownNodes_[i].relayOn = relayOn;
       knownNodes_[i].lastSeenMs = now;
+      // A Node renamed and rebooted keeps its id, so always take the latest.
+      memcpy(knownNodes_[i].name, name, sizeof(knownNodes_[i].name));
+      knownNodes_[i].name[sizeof(knownNodes_[i].name) - 1] = '\0';
       return;
     }
     if (freeSlot < 0 && !knownNodes_[i].inUse) freeSlot = i;
@@ -340,6 +346,8 @@ void NetworkLink::recordHello(uint8_t fromNodeId, float angleX, float angleY, bo
     slot.angleY = angleY;
     slot.relayOn = relayOn;
     slot.lastSeenMs = now;
+    memcpy(slot.name, name, sizeof(slot.name));
+    slot.name[sizeof(slot.name) - 1] = '\0';
     slot.inUse = true;
   }
 }
@@ -362,7 +370,7 @@ void NetworkLink::onRecv(const uint8_t *data, int len) {
   const uint32_t now = millis();
 
   if (mode_ == OperatingMode::MASTER && pkt.type == NET_PACKET_TYPE_HELLO) {
-    recordHello(pkt.nodeId, pkt.angleX, pkt.angleY, pkt.relayOn != 0, now);
+    recordHello(pkt.nodeId, pkt.angleX, pkt.angleY, pkt.relayOn != 0, pkt.name, now);
   } else if (mode_ == OperatingMode::NODE && pkt.type == NET_PACKET_TYPE_CMD) {
     if (pkt.targetNode != NET_BROADCAST_NODE && pkt.targetNode != nodeId_) return;
     // Corrupted/garbage payload: never let this reach a servo. Both axes are

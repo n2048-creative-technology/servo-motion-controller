@@ -475,7 +475,8 @@ class LearnDialog(tk.Toplevel):
                 n = known[nid]
                 age_s = n.get("age_ms", 0) / 1000.0
                 light = "light on" if n.get("relay") else "light off"
-                display = f"{nid} ({n.get('angle', 0):.1f}°, {light}, {age_s:.1f}s ago)"
+                name = f" {n['name']}" if n.get("name") else ""
+                display = f"{nid}{name} ({n.get('angle', 0):.1f}°, {light}, {age_s:.1f}s ago)"
                 node_display_to_id[display] = nid
                 values.append(display)
             node_combo["values"] = values

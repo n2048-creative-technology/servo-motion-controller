@@ -31,7 +31,7 @@
   // silently be older than the other — which looks exactly like "the feature
   // doesn't work" rather than "half of it isn't on the board". Comparing them
   // at runtime turns that into a visible banner instead of a hunt.
-  const UI_VERSION = "2.4.0";
+  const UI_VERSION = "2.5.0";
 
   let patternCatalog = []; // [{type,label,params:[...]}]
   let ws = null;
@@ -786,21 +786,39 @@
     if (!isMaster) return;
     const res = await apiGet("/api/network/nodes").catch(() => null);
     knownNodes = (res && res.nodes) || [];
+    const master = (res && res.master) || null;
 
     const body = $("netNodesBody");
     if (body) {
-      body.innerHTML = knownNodes.length
-        ? knownNodes
-            .map(
-              (n) =>
-                `<tr><td>${n.id}</td><td>${(n.x || 0).toFixed(1)}&deg;</td><td>${(n.y || 0).toFixed(1)}&deg;</td>` +
-                `<td>${n.relay ? "on" : "off"}</td><td>${(n.age_ms / 1000).toFixed(1)}s ago</td></tr>`
-            )
-            .join("")
-        : '<tr><td colspan="5">no nodes heard from yet</td></tr>';
+      // The Master itself first, then every Node by its own name.
+      const rows = [];
+      if (master) {
+        rows.push(
+          `<tr class="master-row"><td>${escapeHtml(master.name || "Master")}</td><td>master</td>` +
+            `<td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>this board</td></tr>`
+        );
+      }
+      knownNodes.forEach((n) => {
+        rows.push(
+          `<tr><td>${escapeHtml(nodeLabel(n))}</td><td>node ${n.id}</td>` +
+            `<td>${(n.x || 0).toFixed(1)}&deg;</td><td>${(n.y || 0).toFixed(1)}&deg;</td>` +
+            `<td>${n.relay ? "on" : "off"}</td><td>${(n.age_ms / 1000).toFixed(1)}s ago</td></tr>`
+        );
+      });
+      if (!knownNodes.length) rows.push('<tr><td colspan="6">no nodes heard from yet</td></tr>');
+      body.innerHTML = rows.join("");
     }
 
     renderTargetChecklist();
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
+  // A Node's display name: its own name (AP SSID) if it sent one, else "Node <id>".
+  function nodeLabel(n) {
+    return n && n.name ? n.name : `Node ${n.id}`;
   }
 
   function renderTargetChecklist() {
@@ -824,7 +842,9 @@
       const span = document.createElement("span");
       const posById = new Map(knownNodes.map((n) => [n.id, n]));
       const n = posById.get(id);
-      span.textContent = n ? `Node ${id} (X ${(n.x || 0).toFixed(1)}°, Y ${(n.y || 0).toFixed(1)}°)` : `Node ${id}`;
+      span.textContent = n
+        ? `${nodeLabel(n)} #${id} (X ${(n.x || 0).toFixed(1)}°, Y ${(n.y || 0).toFixed(1)}°)`
+        : `Node ${id}`;
       label.appendChild(input);
       label.appendChild(span);
       container.appendChild(label);

@@ -238,6 +238,7 @@ main { padding: 12px; max-width: 640px; margin: 0 auto; }
   font-size: 0.85rem;
 }
 .nodetable th { color: var(--text-dim); font-weight: 600; }
+.nodetable tr.master-row td:first-child { color: var(--accent); font-weight: 600; }
 .nodetable .btn {
   flex: none;
   padding: 6px 10px;

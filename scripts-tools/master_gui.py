@@ -88,7 +88,7 @@ class App:
             selectmode="extended",
         )
         self.node_tree.heading("#0", text="Node")
-        self.node_tree.column("#0", width=70)
+        self.node_tree.column("#0", width=170)
         self.node_tree.heading("x", text="X (pan)")
         self.node_tree.heading("y", text="Y (tilt)")
         self.node_tree.heading("light", text="Light")
@@ -378,7 +378,8 @@ class App:
             n = self.nodes[node_id]
             age_s = n.get("age_ms", 0) / 1000.0
             self.node_tree.insert(
-                "", "end", iid=str(node_id), text=str(node_id),
+                "", "end", iid=str(node_id),
+                text=f"{n['name']} (#{node_id})" if n.get("name") else str(node_id),
                 values=(
                     f"{n.get('x', 0):.1f}°",
                     f"{n.get('y', 0):.1f}°",

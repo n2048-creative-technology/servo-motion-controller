@@ -157,7 +157,11 @@ arrives).
 ## Replies (Master → PC)
 
 - Move command: `{"ok":true}` or `{"ok":false,"error":"..."}`
-- `list`: `{"type":"nodes","nodes":[{"id":3,"x":120.5,"y":90.0,"relay":true,"age_ms":840}, ...]}`
+- `list`: `{"type":"nodes","master":{"name":"ServoRig-Master","role":"master"},"nodes":[{"id":3,"name":"ServoRig-Node-3","x":120.5,"y":90.0,"relay":true,"age_ms":840}, ...]}`
+  — `master` is the Master answering (its own name, i.e. its AP SSID); it is
+  never in `nodes`, so tools that turn `nodes` into target ids can't address
+  it. Each Node's `name` is its own AP SSID, sent in its heartbeat (2.5.0+,
+  `NET_PACKET_VERSION` 7 — a Master and its Nodes must all run 2.5.0+).
   — `x`, `y` and `relay` are that Node's *actual* state, reported in its own
   heartbeat, so they reflect the head however it was moved or switched (a
   Master command, the Node's own web UI, or its sequence playback).

@@ -549,6 +549,11 @@ void WebApi::setupRoutes() {
 
   server_.on("/api/network/nodes", HTTP_GET, [this](AsyncWebServerRequest *request) {
     JsonDocument doc;
+    // The Master itself, kept out of "nodes" so nothing mistakes it for a
+    // drivable Node id.
+    JsonObject master = doc["master"].to<JsonObject>();
+    master["name"] = network_->name();
+    master["role"] = "master";
     JsonArray nodes = doc["nodes"].to<JsonArray>();
     const KnownNode *known = network_->knownNodes();
     const uint32_t now = millis();
@@ -560,6 +565,7 @@ void WebApi::setupRoutes() {
       n["y"] = known[i].angleY;
       n["relay"] = known[i].relayOn;
       n["age_ms"] = now - known[i].lastSeenMs;
+      n["name"] = known[i].name;
     }
     String out;
     serializeJson(doc, out);
