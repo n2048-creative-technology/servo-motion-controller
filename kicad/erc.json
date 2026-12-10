@@ -1,0 +1,83 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-10T22:58:55",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/5aa87756-3632-42d1-8163-1dd79f6c6f3a",
+            "violations": [
+                {
+                    "description": "Symbol 'Q_PMOS_123' not found in symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol Q4 [Q_PMOS_123]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 2.6543
+                            },
+                            "uuid": "4e80356f-82e7-4036-8972-981ba232d203"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol '2N7002' doesn't match copy in library 'Transistor_FET'",
+                    "items": [
+                        {
+                            "description": "Symbol Q2 [2N7002]",
+                            "pos": {
+                                "x": 2.3114,
+                                "y": 1.8796
+                            },
+                            "uuid": "8629cc9f-6720-4425-a491-c38489f51ce3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol '2N7002' doesn't match copy in library 'Transistor_FET'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3 [2N7002]",
+                            "pos": {
+                                "x": 2.5654,
+                                "y": 5.1181
+                            },
+                            "uuid": "75a137ab-3d88-43f6-bf6e-e19f5316dc66"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        }
+    ],
+    "source": "servo-motion-controller.kicad_sch"
+}
