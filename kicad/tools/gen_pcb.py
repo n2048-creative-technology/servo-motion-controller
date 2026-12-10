@@ -43,19 +43,27 @@ seg((R, 0), (W - R, 0)); seg((W, R), (W, H - R)); seg((W - R, H), (R, H)); seg((
 arc(None, (W - R, 0), (W, R), (W - k, k)); arc(None, (W, H - R), (W - R, H), (W - k, H - k))
 arc(None, (R, H), (0, H - R), (k, H - k)); arc(None, (0, R), (R, 0), (k, k))
 
+MODEL_FIX = {
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "lib/3dmodels/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step",
+    "Texas_R-PDSO-G8_EP2.95x4.9mm_Mask2.4x3.1mm": "lib/jlc_parts.3dshapes/POWERPAD-SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP.step",
+    "SW_Push_1P1T_XKB_TS-1187A": "lib/jlc_parts.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.step",
+    "Fuse_Littelfuse-NANO2-451_453": "lib/jlc_parts.3dshapes/FUSE-SMD_L6.1-W2.7-H2.7.step",
+}
 def load_fp(spec):
     lib, name = spec.split(":")
     path = JLC if lib == "jlc_parts" else (os.path.join(ROOT, "lib", "local.pretty") if lib == "local" else f"{FP_ROOT}/{lib}.pretty")
     fp = pcbnew.FootprintLoad(path, name)
     if fp is None: raise RuntimeError("footprint not found " + spec)
-    for m in fp.Models():                      # point JLC 3D models at project-relative STEP files
+    for m in fp.Models():                      # point 3D models at project-relative STEP files (the flatpak 3D library lacks several)
         f = m.m_Filename
         if f.startswith("lib/"): m.m_Filename = "${KIPRJMOD}/" + f.replace(".wrl", ".step")
+        for key, repl in MODEL_FIX.items():
+            if key in f: m.m_Filename = "${KIPRJMOD}/" + repl
     return fp
 
 placed = {}
 for p in D.PARTS:
-    x, y, rot = LAY.POS.get(p["ref"], p["pos"])
+    x, y, rot = LAY.place(p["ref"], p["pos"])
     fp = load_fp(p["fp"])
     fp.SetReference(p["ref"]); fp.SetValue(p["value"])
     fp.SetPosition(V(x, y)); fp.SetOrientationDegrees(rot)

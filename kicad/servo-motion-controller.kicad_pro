@@ -373,11 +373,19 @@
     "netclass_patterns": [
       {
         "netclass": "PWR_HI",
-        "pattern": "VIN_RAW"
+        "pattern": "VIN_A"
       },
       {
         "netclass": "PWR_HI",
-        "pattern": "VIN_F"
+        "pattern": "VIN_B"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VIN_AF"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VIN_BR"
       },
       {
         "netclass": "PWR_HI",

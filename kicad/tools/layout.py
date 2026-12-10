@@ -26,3 +26,26 @@ POS = {
 }
 PAD_ALIAS = {}
 PAD_IGNORE = set()
+
+
+# ---- rev B: board grown for the bridge rectifier + edge margins ------------------------------------------------
+DX, DY = 15.0, 2.0          # every pre-existing part moves by this (new left strip for the bridge; 2 mm top margin)
+EDGE_SHIFT = {"J1": (0.5, 2.0), "J2": (0.5, 2.0), "J6": (DX, 3.5)}   # connectors stay near their mating edge (~1 mm)
+FIXED = {   # absolute positions (NOT shifted): new parts + mounting holes
+    "H1": (3.5, 3.5, 0), "H2": (111.5, 3.5, 0), "H3": (3.5, 80.5, 0), "H4": (111.5, 80.5, 0),
+    "F1": (14.5, 6.0, 0),
+    "BR1": (23.0, 8.0, 270),
+    "SW3": (8.0, 49.5, 0),
+    "R24": (100.5, 80.5, 0), "D9": (104.0, 80.5, 0),
+}
+POS.update({"R32": (30.5, 13.5, 0), "C25": (26.5, 17.0, 0), "R30": (44.0, 40.0, 0), "R31": (40.0, 40.0, 0)})
+POS.pop("F1", None)
+
+def place(ref, default):
+    """final (x, y, rot) for a part"""
+    if ref in FIXED: return FIXED[ref]
+    x, y, r = POS.get(ref, default)
+    dx, dy = EDGE_SHIFT.get(ref, (DX, DY))
+    return (x + dx, y + dy, r)
+
+FIXED.update({"J3": (88.5, 2.9, 0), "J4": (94.5, 2.9, 0), "TP3": (92.0, 23.0, 0), "U1": (100.0, 68.0, 270)})

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-10T22:58:55",
+    "date": "2026-12-10T23:46:19",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -29,7 +29,7 @@
     "sheets": [
         {
             "path": "/",
-            "uuid_path": "/5aa87756-3632-42d1-8163-1dd79f6c6f3a",
+            "uuid_path": "/ceba0b91-1c5c-4954-a895-a8aec272ce7a",
             "violations": [
                 {
                     "description": "Symbol 'Q_PMOS_123' not found in symbol library 'Device'",
@@ -38,28 +38,13 @@
                             "description": "Symbol Q4 [Q_PMOS_123]",
                             "pos": {
                                 "x": 0.5588,
-                                "y": 2.6543
+                                "y": 2.9337
                             },
-                            "uuid": "4e80356f-82e7-4036-8972-981ba232d203"
+                            "uuid": "3765375b-583b-4efd-b2d5-096fb5e34408"
                         }
                     ],
                     "severity": "warning",
                     "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Symbol '2N7002' doesn't match copy in library 'Transistor_FET'",
-                    "items": [
-                        {
-                            "description": "Symbol Q2 [2N7002]",
-                            "pos": {
-                                "x": 2.3114,
-                                "y": 1.8796
-                            },
-                            "uuid": "8629cc9f-6720-4425-a491-c38489f51ce3"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "Symbol '2N7002' doesn't match copy in library 'Transistor_FET'",
@@ -70,7 +55,22 @@
                                 "x": 2.5654,
                                 "y": 5.1181
                             },
-                            "uuid": "75a137ab-3d88-43f6-bf6e-e19f5316dc66"
+                            "uuid": "0dc0f41d-3469-4731-8ec8-41c4d45bdfbf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol '2N7002' doesn't match copy in library 'Transistor_FET'",
+                    "items": [
+                        {
+                            "description": "Symbol Q2 [2N7002]",
+                            "pos": {
+                                "x": 2.8321,
+                                "y": 1.8796
+                            },
+                            "uuid": "233d67f2-0c68-4277-9321-ea8127f88e61"
                         }
                     ],
                     "severity": "warning",

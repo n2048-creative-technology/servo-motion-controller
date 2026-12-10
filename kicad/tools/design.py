@@ -5,7 +5,7 @@ gen_pcb.py both read it, so schematic and board cannot drift apart.
 
 Design decisions and the datasheets behind every value: ../DESIGN_SOURCES.md
 """
-BOARD_W, BOARD_H = 100.0, 80.0
+BOARD_W, BOARD_H = 115.0, 84.0
 
 PARTS = []
 def add(ref, sym, fp, value, lcsc=None, mpn=None, pins=None, pos=None, sec="", note="", dnp=False, renum=None):
@@ -22,6 +22,7 @@ CP63 = "Capacitor_SMD:CP_Elec_6.3x7.7"
 L0603 = "LED_SMD:LED_0603_1608Metric"
 SOD123 = "Diode_SMD:D_SOD-123"
 JLC = "jlc_parts:"
+JC = "Connector_Generic"
 
 def res(ref, val, lcsc, a, b, pos, sec, note=""):
     add(ref, ("Device", "R"), R0603, val, lcsc, f"0603WAF-{val}", {"1": a, "2": b}, pos, sec, note)
@@ -33,19 +34,30 @@ def tp(ref, net, pos):
     add(ref, ("Connector", "TestPoint"), "TestPoint:TestPoint_Pad_D1.5mm", net, None, None, {"1": net}, pos, "TEST")
 
 # ---------------------------------------------------------------- POWER INPUT
-add("J1", ("Connector_Generic", "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_IN 5-12V",
-    "C474952", "KF128-5.08-2P", {"1": "VIN_RAW", "2": "GND"}, (5.5, 20.0, 270), "POWER IN",
-    "THT 2-pos 5.08 mm screw terminal. Pin1 = +, pin2 = GND")
-add("F1", ("Device", "Fuse"), "Fuse:Fuse_Littelfuse-NANO2-451_453", "10A fast", "C44479", "0451010.MRL",
-    {"1": "VIN_RAW", "2": "VIN_F"}, (16.0, 20.0, 0), "POWER IN", "Littelfuse NANO2 451 10 A 125 V, 2410")
+add("J1", (JC, "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_IN 9-12V DC any polarity",
+    "C474952", "KF128-5.08-2P", {"1": "VIN_A", "2": "VIN_B"}, (5.5, 20.0, 270), "POWER IN",
+    "THT 2-pos 5.08 mm screw terminal. NO polarity: the GBU806 bridge makes the board polarity-proof")
+add("F1", ("Device", "Fuse"), "Fuse:Fuse_Littelfuse-NANO2-451_453", "7A fast", "C99548", "0451007.MRL",
+    {"1": "VIN_A", "2": "VIN_AF"}, (16.0, 20.0, 0), "POWER IN",
+    "Littelfuse NANO2 451 7 A 125 V, 2410. In series with ONE input lead it protects the bridge for either polarity. 7 A fast fuse protects the GBU806 (8 A only with a heatsink)")
+add("BR1", ("Device", "D_Bridge_+AA-"), "Diode_THT:Diode_Bridge_Vishay_GBU", "GBU806 8A 600V", "C364257", "GBU806",
+    {"1": "VIN_BR", "2": "VIN_AF", "3": "VIN_B", "4": "GND"}, (20.0, 6.0, 90), "POWER IN",
+    "Embedded full-wave bridge rectifier GBU806 (8 A / 600 V, pins: 1 = +, 2 = AC, 3 = AC, 4 = -, 5.08 mm pitch per MDD datasheet). "
+    "Any input polarity -> VIN_BR positive, GND negative. Two silicon diodes conduct in series: ~1.8-2 V drop at several A")
 add("Q1", ("Transistor_FET", "IRF7404"), "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "AO4407A", "C16072", "AO4407A",
-    {"1": "VIN_P", "2": "VIN_P", "3": "VIN_P", "4": "Q1_G", "5": "VIN_F", "6": "VIN_F", "7": "VIN_F", "8": "VIN_F"},
-    (27.0, 20.0, 180), "POWER IN", "P-MOSFET reverse-polarity protection (drain=input side, source=load side)")
-res("R1", "10k", "C25804", "Q1_G", "GND", (23.0, 26.5, 0), "POWER IN", "Q1 gate pull-down")
-add("DZ1", ("Device", "D_Zener"), SOD123, "BZT52C10 10V", "C2103", "BZT52C10",
-    {"1": "VIN_P", "2": "Q1_G"}, (29.5, 26.5, 0), "POWER IN", "Vgs clamp for Q1")
+    {"1": "VIN_BR", "2": "VIN_BR", "3": "VIN_BR", "4": "Q1_G", "5": "VIN_P", "6": "VIN_P", "7": "VIN_P", "8": "VIN_P"},
+    (27.0, 20.0, 180), "POWER IN",
+    "MAIN SWITCH: P-FET high-side load switch (source = bridge output, drain = board). 12 A / 13 mOhm @ Vgs -10 V, Vgs max +/-25 V (AO4407A datasheet)")
+res("R1", "470k", "C23178", "Q1_G", "VIN_BR", (23.0, 26.5, 0), "POWER IN", "Gate pull-up to source: switch OFF by default")
+res("R32", "47k", "C25819", "Q1_G", "SW_MAIN", (25.0, 30.0, 0), "POWER IN", "Gate pull-down through DIP switch 1. Divider 47k/(470k+47k): Vgs = -0.91 x Vin (-6.4 V @ 7 V in)")
+cap("C25", "100nF 50V", C0603, "C14663", "Q1_G", "VIN_P", (27.0, 30.0, 0), "POWER IN", "Gate-drain cap + 47k = slow turn-on (~7 ms): limits inrush into ~900 uF of bulk")
+add("SW3", ("Switch", "SW_DIP_x02"), JLC + "SW-SMD_4P_DSHP02TSGET", "ON/OFF: 1=BOARD 2=MOTORS", "C40735", "DSHP02TSGET",
+    {"1": "SW_MAIN", "4": "GND", "2": "MOT_A", "3": "EN_SRV"}, (30.0, 6.0, 0), "POWER IN",
+    "2-position slide switch (25 mA / 24 V rating: it only switches signals, never power). SW1: ON = whole board powered. SW2: ON = servo supply (and relay coil) enabled")
+res("R30", "220k", "C22961", "VIN_P", "MOT_A", (34.0, 30.0, 0), "SERVO BUCK", "EN divider top (through DIP switch 2): EN = Vin x 100/320 = 1.9 V @ 6 V ... 4.1 V @ 13 V (abs max 8.4 V)")
+res("R31", "100k", "C25803", "EN_SRV", "GND", (37.0, 30.0, 0), "SERVO BUCK", "EN divider bottom: holds EN low (rail OFF) when DIP switch 2 is OFF; internal 1 uA pull-up -> 0.1 V")
 add("D1", ("Device", "D_Zener"), "Diode_SMD:D_SMB", "SMBJ12A", "C113985", "SMBJ12A",
-    {"1": "VIN_P", "2": "GND"}, (33.5, 13.5, 0), "POWER IN", "Unidirectional TVS, 12 V standoff, Vc 19.9 V")
+    {"1": "VIN_BR", "2": "GND"}, (33.5, 13.5, 0), "POWER IN", "Unidirectional TVS on the bridge output (before the main switch), 12 V standoff, Vc 19.9 V")
 add("C1", ("Device", "C_Polarized"), CP63, "100uF 25V", "C72477", "RVT1E101M0607",
     {"1": "VIN_P", "2": "GND"}, (35.0, 22.0, 0), "POWER IN", "Bulk at input")
 cap("C2", "22uF 25V", C1206, "C12891", "VIN_P", "GND", (40.5, 24.0, 90), "POWER IN", "TPS54560B input cap")
@@ -53,7 +65,7 @@ cap("C3", "22uF 25V", C1206, "C12891", "VIN_P", "GND", (40.5, 29.0, 90), "POWER 
 cap("C4", "100nF 50V", C0603, "C14663", "VIN_P", "GND", (43.0, 34.5, 0), "POWER IN", "HF bypass at VIN pin")
 add("J2", ("Connector_Generic", "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_OUT",
     "C474952", "KF128-5.08-2P", {"1": "VIN_P", "2": "GND"}, (5.5, 38.0, 270), "POWER IN",
-    "Pass-through of the protected input (same voltage as PWR_IN, fused by F1)")
+    "Switched pass-through (main switch ON only), FIXED polarity: pin1 = +, pin2 = -. Input minus ~1 V bridge drop, fused by F1")
 
 # ---------------------------------------------------------------- SERVO BUCK (TPS54560B, 6.0 V / 5 A)
 add("U2", ("Regulator_Switching", "TPS54560BDDA"),
@@ -90,12 +102,12 @@ res("R8", "1k", "C21190", "V_SERVO", "LED_SRV_A", (62.0, 12.0, 0), "SERVO BUCK",
 led("D3", "red", "C2286", "LED_SRV_A", "GND", (65.0, 12.0, 0), "SERVO BUCK", "Servo rail present")
 
 # ---------------------------------------------------------------- SERVO OUTPUTS
-add("J3", ("Connector_Generic", "Conn_01x03"), JLC + "HDR-TH_3P-P2.54-H-M-W10.4", "SERVO X (pan)",
-    "C492411", "PZ254R-11-03P", {"1": "GND", "2": "V_SERVO", "3": "SERVO_X_SIG"}, (46.0, 3.0, 180), "SERVO OUT",
-    "THT right-angle 3-pin; GND / V+ / signal (JR/Futaba order)")
-add("J4", ("Connector_Generic", "Conn_01x03"), JLC + "HDR-TH_3P-P2.54-H-M-W10.4", "SERVO Y (tilt)",
-    "C492411", "PZ254R-11-03P", {"1": "GND", "2": "V_SERVO", "3": "SERVO_Y_SIG"}, (56.0, 3.0, 180), "SERVO OUT",
-    "THT right-angle 3-pin; GND / V+ / signal")
+add("J3", ("Connector_Generic", "Conn_01x03"), "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "SERVO X (pan)",
+    "C2937625", "PZ254V-11-03P", {"1": "GND", "2": "V_SERVO", "3": "SERVO_X_SIG"}, (46.0, 3.0, 180), "SERVO OUT",
+    "THT vertical 3-pin; GND / V+ / signal (JR/Futaba order)")
+add("J4", ("Connector_Generic", "Conn_01x03"), "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "SERVO Y (tilt)",
+    "C2937625", "PZ254V-11-03P", {"1": "GND", "2": "V_SERVO", "3": "SERVO_Y_SIG"}, (56.0, 3.0, 180), "SERVO OUT",
+    "THT vertical 3-pin; GND / V+ / signal")
 res("R9", "220R", "C22962", "SERVO_X_BUF", "SERVO_X_SIG", (47.0, 12.0, 0), "SERVO OUT", "Signal series R (IO10 = XIAO D10)")
 res("R10", "10k", "C25804", "IO10", "GND", (50.0, 12.0, 0), "SERVO OUT", "Hold signal low while GPIO floats at boot")
 res("R11", "220R", "C22962", "SERVO_Y_BUF", "SERVO_Y_SIG", (53.0, 12.0, 0), "SERVO OUT", "Signal series R (IO5 = XIAO D3)")
@@ -211,11 +223,11 @@ for i, (x, y) in enumerate([(3.5, 3.5), (BOARD_W - 3.5, 3.5), (3.5, BOARD_H - 3.
     add(f"H{i}", ("Mechanical", "MountingHole"), "MountingHole:MountingHole_3.2mm_M3", "M3", None, None, {}, (x, y, 0), "MECH")
 
 NOCONNECT = {("U3", "5")}   # TPS54202 EN floats = enabled (datasheet Table 4-1)
-PWR_FLAG_NETS = ["GND", "VIN_RAW", "VIN_P", "VBUS", "3V3", "V_SERVO", "VIN_LOGIC", "V_BUF", "V_RLY"]
+PWR_FLAG_NETS = ["GND", "VIN_BR", "VIN_P", "VBUS", "3V3", "V_SERVO", "VIN_LOGIC", "V_BUF", "V_RLY"]
 
 # net classes for the PCB: name -> (track width, clearance, via dia, via drill, [nets])
 NETCLASSES = {
-    "PWR_HI": (2.0, 0.2, 1.0, 0.5, ["VIN_RAW", "VIN_F", "VIN_P", "V_SERVO", "SW_SRV"]),
+    "PWR_HI": (2.0, 0.2, 1.0, 0.5, ["VIN_A", "VIN_B", "VIN_AF", "VIN_BR", "VIN_P", "V_SERVO", "SW_SRV"]),
     "PWR_MID": (0.6, 0.2, 0.8, 0.4, ["3V3", "VIN_LOGIC", "VBUS", "SW_3V3"]),
     "RELAY_10A": (3.0, 0.5, 1.0, 0.5, ["RLY_COM", "RLY_NO"]),
 }
