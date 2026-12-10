@@ -25,7 +25,7 @@ POS = {
  "H3": (3.5, 76.5, 0), "H4": (96.5, 30.0, 0),
 }
 PAD_ALIAS = {}
-PAD_IGNORE = set()
+PAD_IGNORE = {("SW3", "4")}   # MSK12C02 shield/anchor pads: mechanical only
 
 
 # ---- rev B: board grown for the bridge rectifier + edge margins ------------------------------------------------
@@ -49,3 +49,5 @@ def place(ref, default):
     return (x + dx, y + dy, r)
 
 FIXED.update({"J3": (88.5, 2.9, 0), "J4": (94.5, 2.9, 0), "TP3": (92.0, 23.0, 0), "U1": (100.0, 68.0, 270)})
+
+FIXED.update({"SW3": (9.0, 62.0, 0), "SW4": (8.0, 49.5, 0), "Q5": (91.5, 29.0, 0), "Q6": (100.0, 31.5, 0), "R33": (91.5, 35.0, 0), "R34": (100.0, 36.0, 0)})

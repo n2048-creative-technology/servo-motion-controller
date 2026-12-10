@@ -400,6 +400,14 @@
         "pattern": "SW_SRV"
       },
       {
+        "netclass": "PWR_HI",
+        "pattern": "MOT_X"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "MOT_Y"
+      },
+      {
         "netclass": "PWR_MID",
         "pattern": "3V3"
       },

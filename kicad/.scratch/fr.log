@@ -1,25 +1,29 @@
-2026-12-10 22:53:06.642 INFO   Freerouting v2.4.1 (build-date: 2026-09-03)
-2026-12-10 22:53:07.922 INFO   New version available: v2.6.0
-2026-12-10 22:53:08.058 INFO   [19BFDC\136CF4] Loading board file 'route.dsn'...
-2026-12-10 22:53:08.173 INFO   [19BFDC\136CF4] Job '19BFDC\136CF4' started at 2026-12-10T22:53:08.172735069Z.
-2026-12-10 22:53:08.298 INFO   [19BFDC\136CF4] Fanout stage started on board 'd9c461f2ca14fc75cb835eb393e8302a' with 247 of 250 SMD pins needing fanout (1 already connected, 2 netless).
-2026-12-10 22:53:12.141 INFO   [19BFDC\136CF4] Fanout pass #1 on board 'c9a66537011343235150ba2833bb20bb' completed in 3.78 seconds with 224 SMD pins fanouted, 1 not routed, 0 insert errors, +91 extra vias (0 SMD pins still to check in pass, ripup costs=100).
-2026-12-10 22:53:12.641 INFO   [19BFDC\136CF4] Fanout pass #2 on board '0f9c167083a93e1df4c9e0c5948ad7cb' completed in 0.48 seconds with 18 SMD pins fanouted, 0 not routed, 0 insert errors, +6 extra vias (0 SMD pins still to check in pass, ripup costs=200).
-2026-12-10 22:53:12.888 INFO   [19BFDC\136CF4] Fanout pass #3 on board '29255960a3da89ed6dde85153bad45d2' completed in 0.23 seconds with 7 SMD pins fanouted, 0 not routed, 0 insert errors, +4 extra vias (0 SMD pins still to check in pass, ripup costs=300).
-2026-12-10 22:53:13.040 INFO   [19BFDC\136CF4] Fanout pass #4 on board '0b1ad4567fc3e879c341c38e7b2c60b0' completed in 0.14 seconds with 1 SMD pin fanouted, 0 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=400).
-2026-12-10 22:53:13.179 INFO   [19BFDC\136CF4] Fanout pass #5 on board '0b1ad4567fc3e879c341c38e7b2c60b0' completed in 0.12 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=500).
-2026-12-10 22:53:13.233 INFO   [19BFDC\136CF4] Fanout stage completed: started with 248 total SMD pins, completed in 4.89 seconds, escaped pins: 247/248 (99.6%), using 4.88 total CPU seconds, 14.59 GB total allocated, and 713.6 MB peak heap usage.
-2026-12-10 22:53:13.274 INFO   [19BFDC\136CF4] Auto-routing stage started on board '0b1ad4567fc3e879c341c38e7b2c60b0' for 102 unrouted items.
-2026-12-10 22:53:21.814 INFO   [19BFDC\136CF4] Auto-routing pass #1 on board '0b1ad4567fc3e879c341c38e7b2c60b0' was completed in 8.42 seconds with score 868.69 (14 unrouted and 81 violations), using 12.83 CPU seconds and the job allocated 67.51 GB of memory so far.
-2026-12-10 22:53:26.055 INFO   [19BFDC\136CF4] Auto-routing pass #2 on board '03bbb090ebd7e5eb8bb8e0b84e6061c8' was completed in 4.10 seconds with score 917.38 (3 unrouted and 80 violations), using 16.79 CPU seconds and the job allocated 97.62 GB of memory so far.
-2026-12-10 22:53:28.562 INFO   [19BFDC\136CF4] Auto-routing pass #3 on board 'f734176e223a57cfa1142e045afb3a3a' was completed in 2.20 seconds with score 926.08 (1 unrouted and 80 violations), using 19.76 CPU seconds and the job allocated 126.25 GB of memory so far.
-2026-12-10 22:53:29.338 INFO   [19BFDC\136CF4] Auto-routing pass #4 on board 'bff5ab18b343927e6ea212865d594f35' was completed in 0.50 seconds with score 930.42 (0 unrouted and 80 violations), using 20.74 CPU seconds and the job allocated 136.50 GB of memory so far.
-2026-12-10 22:53:29.727 INFO   [19BFDC\136CF4] Auto-routing pass #5 on board 'bb8396500ba73d14ef530285801c323a' was completed in 0.12 seconds with score 930.42 (0 unrouted and 80 violations), using 20.74 CPU seconds and the job allocated 136.50 GB of memory so far.
-2026-12-10 22:53:30.171 INFO   [19BFDC\136CF4] Auto-routing stage completed: started with 224 unrouted nets, completed in 21.82 seconds, final score: 930.43 (0 unrouted and 80 violations), using 20.74 total CPU seconds, 136.50 GB total allocated, and 1246.9 MB peak heap usage.
-2026-12-10 22:53:30.295 INFO   [19BFDC\136CF4] Optimization stage started on board '8ebfde0e83973302fb4eb8ca7513ad8b' with score 930.43 (0 unrouted and 80 violations).
-2026-12-10 23:00:43.209 INFO   [19BFDC\136CF4] Optimizer pass #1 on board 'dc82120c46b891a5e4f805306515cada' was completed in 432.53 seconds with the score of 930.43 (0 unrouted and 80 violations).
-2026-12-10 23:00:43.337 INFO   [19BFDC\136CF4] Stopping optimizer because the improvement in this pass (0.0001%) is below the threshold (1.00%).
-2026-12-10 23:00:43.465 INFO   [19BFDC\136CF4] Optimization stage completed: started with score 930.43 (0 unrouted and 80 violations), completed in 433.04 seconds, final score: 930.43 (0 unrouted and 80 violations), using 429.39 total CPU seconds, 3229.08 GB total allocated, and 982.8 MB peak heap usage.
-2026-12-10 23:00:43.475 INFO   [19BFDC\136CF4] Job '19BFDC\136CF4' finished with state: COMPLETED (elapsed: 7 minutes 35.30 seconds, finished at UTC: 2026-12-10T23:00:43.474892095Z).
-2026-12-10 23:00:43.966 INFO   Saving output file '/work/route.ses' (SES)...
-2026-12-10 23:00:43.967 INFO   Successfully saved output file '/work/route.ses' (69219 bytes).
+2026-12-10 23:14:50.964 INFO   Freerouting v2.4.1 (build-date: 2026-09-03)
+2026-12-10 23:14:52.391 INFO   [B83BD6\147A9E] Loading board file 'route.dsn'...
+2026-12-10 23:14:52.481 INFO   [B83BD6\147A9E] Job 'B83BD6\147A9E' started at 2026-12-10T23:14:52.481244484Z.
+2026-12-10 23:14:52.517 INFO   New version available: v2.6.0
+2026-12-10 23:14:52.601 INFO   [B83BD6\147A9E] Fanout stage started on board 'ebcab666f6d288a366c00a837f4e195d' with 265 of 273 SMD pins needing fanout (1 already connected, 7 netless).
+2026-12-10 23:14:56.370 INFO   [B83BD6\147A9E] Fanout pass #1 on board '6f2e7f3587cd365b8c200b372f4e3331' completed in 3.69 seconds with 241 SMD pins fanouted, 1 not routed, 0 insert errors, +97 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-12-10 23:14:57.227 INFO   [B83BD6\147A9E] Fanout pass #2 on board 'df11dbcd3dc9c493838fc44ab55b51ca' completed in 0.84 seconds with 16 SMD pins fanouted, 0 not routed, 0 insert errors, +4 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-12-10 23:14:57.516 INFO   [B83BD6\147A9E] Fanout pass #3 on board '40379a95276b0f5b9a8005c72a8078ca' completed in 0.26 seconds with 9 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=300).
+2026-12-10 23:14:57.736 INFO   [B83BD6\147A9E] Fanout pass #4 on board '005f05e5a1335a168576099f948422ed' completed in 0.20 seconds with 7 SMD pins fanouted, 0 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=400).
+2026-12-10 23:14:58.013 INFO   [B83BD6\147A9E] Fanout pass #5 on board 'e83fce1cbb3c30cc478c4352a5ac53be' completed in 0.26 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=500).
+2026-12-10 23:14:58.221 INFO   [B83BD6\147A9E] Fanout pass #6 on board 'eb58e49992f66ee1c1bf3f08d942e40b' completed in 0.18 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=600).
+2026-12-10 23:14:58.453 INFO   [B83BD6\147A9E] Fanout pass #7 on board '1d627433326922a8fd2126bb3811d23d' completed in 0.22 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=700).
+2026-12-10 23:14:58.641 INFO   [B83BD6\147A9E] Fanout pass #8 on board '3a44c48d1c644aab33c4b735db3391a3' completed in 0.17 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=800).
+2026-12-10 23:14:58.641 INFO   Fanout stopped after 8 passes: no progress for 3 consecutive passes.
+2026-12-10 23:14:58.670 INFO   [B83BD6\147A9E] Fanout stage completed: started with 266 total SMD pins, completed in 6.04 seconds, escaped pins: 263/266 (98.9%), using 5.99 total CPU seconds, 20.95 GB total allocated, and 881.7 MB peak heap usage.
+2026-12-10 23:14:58.682 INFO   [B83BD6\147A9E] Auto-routing stage started on board '3a44c48d1c644aab33c4b735db3391a3' for 103 unrouted items.
+2026-12-10 23:15:14.136 INFO   [B83BD6\147A9E] Auto-routing pass #1 on board '3a44c48d1c644aab33c4b735db3391a3' was completed in 15.35 seconds with score 869.38 (16 unrouted and 80 violations), using 20.79 CPU seconds and the job allocated 93.79 GB of memory so far.
+2026-12-10 23:15:18.935 INFO   [B83BD6\147A9E] Auto-routing pass #2 on board '6d834c238e36d0139e3b0b80eee799a7' was completed in 4.43 seconds with score 914.28 (5 unrouted and 80 violations), using 25.74 CPU seconds and the job allocated 127.67 GB of memory so far.
+2026-12-10 23:15:20.959 INFO   [B83BD6\147A9E] Auto-routing pass #3 on board '1b45d60fca49d0fa4ee8db79781ee7c8' was completed in 1.66 seconds with score 926.52 (2 unrouted and 80 violations), using 27.72 CPU seconds and the job allocated 141.80 GB of memory so far.
+2026-12-10 23:15:22.919 INFO   [B83BD6\147A9E] Auto-routing pass #4 on board 'e67f5f174e4b4d38976b90c82cb663ae' was completed in 1.72 seconds with score 934.68 (0 unrouted and 80 violations), using 29.70 CPU seconds and the job allocated 160.34 GB of memory so far.
+2026-12-10 23:15:23.916 INFO   [B83BD6\147A9E] Auto-routing pass #5 on board '2e47213fe407879f5f8acfd565e0e4d4' was completed in 0.35 seconds with score 934.68 (0 unrouted and 80 violations), using 30.69 CPU seconds and the job allocated 166.40 GB of memory so far.
+2026-12-10 23:15:24.831 INFO   [B83BD6\147A9E] Auto-routing stage completed: started with 239 unrouted nets, completed in 32.12 seconds, final score: 934.68 (0 unrouted and 80 violations), using 31.68 total CPU seconds, 173.00 GB total allocated, and 1012.6 MB peak heap usage.
+2026-12-10 23:15:24.989 INFO   [B83BD6\147A9E] Optimization stage started on board '11b624cc1804676d38cb64ca2da5b3ff' with score 934.68 (0 unrouted and 80 violations).
+2026-12-10 23:23:35.268 INFO   [B83BD6\147A9E] Optimizer pass #1 on board 'e749427926ef6a2a395029cc93c2db4e' was completed in 489.82 seconds with the score of 934.69 (0 unrouted and 80 violations).
+2026-12-10 23:23:35.392 INFO   [B83BD6\147A9E] Stopping optimizer because the improvement in this pass (0.0000%) is below the threshold (1.00%).
+2026-12-10 23:23:35.518 INFO   [B83BD6\147A9E] Optimization stage completed: started with score 934.68 (0 unrouted and 80 violations), completed in 490.41 seconds, final score: 934.69 (0 unrouted and 80 violations), using 486.13 total CPU seconds, 3486.91 GB total allocated, and 1071.1 MB peak heap usage.
+2026-12-10 23:23:35.531 INFO   [B83BD6\147A9E] Job 'B83BD6\147A9E' finished with state: COMPLETED (elapsed: 8 minutes 43.05 seconds, finished at UTC: 2026-12-10T23:23:35.530813043Z).
+2026-12-10 23:23:35.831 INFO   Saving output file '/work/route.ses' (SES)...
+2026-12-10 23:23:35.833 INFO   Successfully saved output file '/work/route.ses' (72587 bytes).
