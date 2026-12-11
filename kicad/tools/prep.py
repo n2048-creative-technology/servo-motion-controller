@@ -15,7 +15,7 @@ ns = b.GetDesignSettings().m_NetSettings
 # ---- net classes. Widths from IPC-2221 external layer, 2 oz (70 um) copper, dT = 10 C:
 #   10 A -> 3.6 mm (4.0 used) | 5 A -> 1.4 mm (2.0 used) | 2 A -> 0.4 mm (0.6 used)
 default = ns.GetDefaultNetclass()
-default.SetTrackWidth(MM(0.3)); default.SetClearance(MM(0.2)); default.SetViaDiameter(MM(0.8)); default.SetViaDrill(MM(0.4))
+default.SetTrackWidth(MM(0.3)); default.SetClearance(MM(0.2)); default.SetViaDiameter(MM(0.6)); default.SetViaDrill(MM(0.3))   # 0.3 mm drill = smallest JLC standard-tier hole (no surcharge)
 for name, (w, clr, vd, vdr, nets) in D.NETCLASSES.items():
     nc = pcbnew.NETCLASS(name)
     nc.SetTrackWidth(MM(w)); nc.SetClearance(MM(clr)); nc.SetViaDiameter(MM(vd)); nc.SetViaDrill(MM(vdr))

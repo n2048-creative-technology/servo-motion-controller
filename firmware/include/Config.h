@@ -45,7 +45,9 @@ static constexpr float SERVO_DEFAULT_CENTER_ANGLE = 135.0f;
 // as an ordinary output here because both board definitions build with
 // ARDUINO_USB_CDC_ON_BOOT=1, so Serial — including the Master's PC bridge —
 // runs over native USB and never touches UART0. See docs/wiring.md.
-#if defined(ARDUINO_XIAO_ESP32S3)
+#if defined(SERVO_PCB_C3)
+static constexpr uint8_t RELAY_PIN = 6;  // custom PCB: IO6 -> Q3 gate (active high)
+#elif defined(ARDUINO_XIAO_ESP32S3)
 static constexpr uint8_t RELAY_PIN = 44; // XIAO ESP32S3 D7 / GPIO44
 #else
 static constexpr uint8_t RELAY_PIN = 20; // XIAO ESP32C3 D7 / GPIO20
@@ -54,6 +56,14 @@ static constexpr uint8_t RELAY_PIN = 20; // XIAO ESP32C3 D7 / GPIO20
 // pulled *low*; bare transistor/MOSFET drivers are the other way around.
 // Configurable in Settings so either wiring works without a reflash.
 static constexpr bool RELAY_DEFAULT_ACTIVE_LOW = false;
+
+#if defined(SERVO_PCB_C3)
+// ---- Custom PCB extras (kicad/) ----
+// IO4 high switches the 5/6 V servo rail off (Q2 pulls the buck's EN low); a 10k pull-down keeps it on by default.
+static constexpr uint8_t SERVO_RAIL_OFF_PIN = 4;
+// Blue status LED, active high.
+static constexpr uint8_t STATUS_LED_PIN = 3;
+#endif
 
 // ---- RANDOM pattern ----
 // Dwell between moves is drawn uniformly from [min, max]; each move itself is

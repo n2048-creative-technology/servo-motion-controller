@@ -51,3 +51,7 @@ def place(ref, default):
 FIXED.update({"J3": (88.5, 2.9, 0), "J4": (94.5, 2.9, 0), "TP3": (92.0, 23.0, 0), "U1": (100.0, 68.0, 270)})
 
 FIXED.update({"SW3": (9.0, 62.0, 0), "SW4": (8.0, 49.5, 0), "Q5": (91.5, 29.0, 0), "Q6": (100.0, 31.5, 0), "R33": (91.5, 35.0, 0), "R34": (100.0, 36.0, 0)})
+
+# rev D: USB-C J6 was rotated 180 deg (mating face pointing into the board). At 0 deg the HRO TYPE-C-31-M-12 mating face
+# is at local y = +3.65 mm, so y = BOARD_H - 3.65 puts it flush with the bottom edge (signal pads at the rear, inboard).
+FIXED.update({"J6": (55.0, 84.0 - 3.65, 0)})

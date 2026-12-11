@@ -56,7 +56,7 @@ cap("C25", "100nF 50V", C0603, "C14663", "Q1_G", "VIN_P", (27.0, 30.0, 0), "POWE
 add("SW3", ("Switch", "SW_SPDT"), JLC + "SW-TH_MSK12C02", "BOARD ON/OFF", "C431540", "MSK12C02",
     {"2": "SW_MAIN", "1": "GND"}, (9.0, 62.0, 0), "POWER IN",
     "GENERAL ON/OFF slide switch (MSK12C02, 12 V / 50 mA, signal only): common -> Q1 gate pull-down. Slide to pad 1 side = board ON (gate pulled to GND), pad 3 side = OFF")
-add("SW4", ("Switch", "SW_DIP_x02"), JLC + "SW-SMD_4P_DSHP02TSGET", "MOTOR POWER: 1=X 2=Y", "C40735", "DSHP02TSGET",
+add("SW4", ("Switch", "SW_DIP_x02"), JLC + "SW-SMD_4P_DSHP02TSGET", "MOTOR POWER: 1=X 2=Y", "C367376", "DSHP02TSGER",
     {"1": "GATE_X", "4": "GND", "2": "GATE_Y", "3": "GND"}, (8.0, 49.5, 0), "SERVO OUT",
     "Double DIP switch (25 mA / 24 V rating: signal only). Switch 1 ON = servo connector J3 powered, switch 2 ON = J4 powered. "
     "The switches pull the gates of the per-connector load switches Q5/Q6 to GND; the motor current never passes through the DIP switch")
@@ -69,7 +69,7 @@ cap("C3", "22uF 25V", C1206, "C12891", "VIN_P", "GND", (40.5, 29.0, 90), "POWER 
 cap("C4", "100nF 50V", C0603, "C14663", "VIN_P", "GND", (43.0, 34.5, 0), "POWER IN", "HF bypass at VIN pin")
 add("J2", ("Connector_Generic", "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_OUT",
     "C474952", "KF128-5.08-2P", {"1": "VIN_P", "2": "GND"}, (5.5, 38.0, 270), "POWER IN",
-    "Switched pass-through (main switch ON only), FIXED polarity: pin1 = +, pin2 = -. Input minus ~1 V bridge drop, fused by F1")
+    "Switched pass-through (main switch ON only), FIXED polarity: pin1 = +, pin2 = -. Input voltage (after reverse-polarity FET Q8, fuse F1 and main switch Q1)")
 
 # ---------------------------------------------------------------- SERVO BUCK (TPS54560B, 6.0 V / 5 A)
 add("U2", ("Regulator_Switching", "TPS54560BDDA"),
@@ -151,9 +151,10 @@ add("Q4", ("Device", "Q_PMOS"), "Package_TO_SOT_SMD:SOT-23", "AO3407A", "C347478
     "Ideal-diode OR-ing (AO3407A: Vgs max +/-20 V, so 12 V on the gate is safe) of USB VBUS (no 0.4 V Schottky drop; TPS54202 UVLO rising is up to 4.4 V). "
     "Gate on VIN_P: off when PWR_IN is present, on when USB is the only source.",
     renum={"G": "1", "S": "2", "D": "3"})
-add("U3", ("Regulator_Switching", "TPS54202DDC"), "Package_TO_SOT_SMD:SOT-23-6", "TPS54202DDCR", "C191884", "TPS54202DDCR",
+add("U3", ("Regulator_Switching", "TPS54202DDC"), "Package_TO_SOT_SMD:SOT-23-6", "TPS54202DDCT", "C2070672", "TPS54202DDCT",
     {"1": "GND", "2": "SW_3V3", "3": "VIN_LOGIC", "4": "FB_3V3", "5": "EN_3V3", "6": "BST_3V3"},
-    (30.0, 56.0, 0), "3V3 BUCK", "28 V / 2 A buck, 3.3 V. EN floating = enabled (datasheet Table 4-1)")
+    (30.0, 56.0, 0), "3V3 BUCK", "28 V / 2 A buck, 3.3 V. EN floating = enabled (datasheet Table 4-1). DDCT = 250-pc reel of the same die as DDCR. "
+    "Do NOT substitute TPS54202H: its EN defaults to disabled, so the 3V3 rail would never start with EN floating")
 cap("C13", "10uF 25V", C0603, "C96446", "VIN_LOGIC", "GND", (25.0, 58.0, 0), "3V3 BUCK", "Input cap: >10 uF ceramic, rated above Vin(max)")
 cap("C14", "100nF 50V", C0603, "C14663", "VIN_LOGIC", "GND", (25.0, 61.0, 0), "3V3 BUCK", "Optional HF input cap (datasheet C2)")
 cap("C15", "100nF 50V", C0603, "C14663", "BST_3V3", "SW_3V3", (30.0, 52.0, 0), "3V3 BUCK", "Bootstrap 0.1 uF")

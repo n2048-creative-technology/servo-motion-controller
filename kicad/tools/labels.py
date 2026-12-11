@@ -56,7 +56,7 @@ text("MAIN", 9.0, 57.0, 0, 0.9); text("ON  OFF", 9.0, 67.2, 0, 0.8)
 for ref, s, dx, dy in (("D3", "SERVO", 0, 2.0), ("D7", "RELAY", 0, 2.0), ("D8", "3V3", 0, 2.0), ("D9", "STATUS", 0, -2.0)):
     f = b.FindFootprintByReference(ref); p = f.GetPosition(); text(s, T(p.x) + dx, T(p.y) + dy, 0, 0.8)
 # credit on the bottom side (mirrored so it reads correctly from behind)
-text("Servo Motion Controller rev B", 57.5, 33.0, 0, 1.2, pcbnew.B_SilkS)
+text("Servo Motion Controller rev D", 57.5, 33.0, 0, 1.2, pcbnew.B_SilkS)
 text("designed by Mauricio van der Maesen de Sombreff, 2026", 57.5, 35.2, 0, 1.0, pcbnew.B_SilkS)
 text("github.com/n2048-creative-technology/servo-motion-controller", 57.5, 37.0, 0, 0.8, pcbnew.B_SilkS)
 

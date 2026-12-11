@@ -1,4 +1,4 @@
-# Servo Motion Controller PCB (rev C, 115 x 84 mm, 2 layers, 2 oz Cu recommended)
+# Servo Motion Controller PCB (rev D, 115 x 84 mm, 2 layers, 2 oz Cu recommended)
 
 A carrier board that turns the firmware in [`../firmware`](../firmware) into a finished, installation-ready unit:
 one DC input powers an ESP32-C3 module, two hobby servos (pan / tilt) and a 10 A relay for a light.
@@ -30,13 +30,13 @@ Schematic: [PDF](images/schematic.pdf) · [SVG](images/servo-motion-controller.s
 
 ## GPIO map
 
-| GPIO | Function | Firmware (`seeed_xiao_esp32c3` build) |
+| GPIO | Function | Firmware (`servo_pcb_c3` build) |
 |---|---|---|
-| IO10 | Servo X (pan) signal | ✅ `SERVO_X_PIN = 10` (XIAO D10) |
-| IO5 | Servo Y (tilt) signal | ✅ `SERVO_Y_PIN = 5` (XIAO D3) |
-| IO6 | Relay (active high) | ⚠️ firmware drives GPIO20 (`RELAY_PIN`). Moved to IO6 on the PCB because IO20 is the UART RX pad and would chatter the relay while flashing. **Firmware needs a PCB pin profile before the relay works on this board.** Leave *Active low* unchecked. |
-| IO4 | Servo-rail disable (high = off) | not used yet (rail always on) |
-| IO3 | Status LED (blue) | not used yet |
+| IO10 | Servo X (pan) signal | ✅ `SERVO_X_PIN = 10` |
+| IO5 | Servo Y (tilt) signal | ✅ `SERVO_Y_PIN = 5` |
+| IO6 | Relay (active high) | ✅ `RELAY_PIN = 6`. Not IO20 (the XIAO wiring) because IO20 is the UART RX pad and would chatter the relay while flashing. Leave *Active low* unchecked. |
+| IO4 | Servo-rail disable (high = off) | ✅ `SERVO_RAIL_OFF_PIN`, driven low (rail on) at boot |
+| IO3 | Status LED (blue) | ✅ `STATUS_LED_PIN`, lit at boot |
 | IO9 / IO8 / IO2 | Strapping (BOOT button / pull-ups) | — |
 | IO18 / IO19 | USB D- / D+ | native USB CDC |
 | IO20 / IO21 | UART0 RX / TX (J7 pads) | ROM download / log |
@@ -51,20 +51,46 @@ Schematic: [PDF](images/schematic.pdf) · [SVG](images/servo-motion-controller.s
 ## Files
 - `servo-motion-controller.kicad_sch/.kicad_pcb`: generated (KiCad 10). Edit the generators in `tools/`, not the files.
 - `lib/`: project-local symbols, footprints and 3D models (JLCPCB/LCSC parts), so the project opens without extra libraries.
-- `production/`: Gerbers (`gerbers.zip`), `BOM.csv` (LCSC numbers), `CPL.csv` for JLCPCB. THT parts (relay, screw terminals, servo headers, slide switch, bulk caps) are hand-soldered; drop them from the CPL for SMT-only assembly.
+- `production/`: Gerbers + drill (`gerbers.zip`), `BOM.csv` (LCSC numbers) and `CPL.csv` for JLCPCB, written by `tools/jlc_export.sh`.
+  The CPL already carries JLC's rotation offsets (SOIC-8 / HSOP-8 +270°, SOT-23 / SOT-23-5 / SOT-23-6 +180°) and places
+  pin-1-origin parts (J3, J4, K1) at their body centre. SOIC-8, U2 and Q2 were checked in JLC's placement viewer; still review
+  every part there before ordering. THT parts (relay, screw terminals, headers, slide switch) are in the files for JLC's
+  through-hole assembly; drop them from the CPL if you'd rather hand-solder them.
 - `images/`: 3D renders (`kicad-cli pcb render`, see `tools/render.sh`), schematic PDF / SVG / PNG.
 - `erc.json`, `drc.json`: latest check reports.
 
 ## Regenerate
-`tools/gen_sch.py` -> `tools/gen_pcb.py` -> `tools/prep.py` -> Freerouting (about 8 min) -> `tools/import_ses.py` -> `tools/fix_usb.py` -> `tools/labels.py` -> `tools/add_zones.py` -> DRC.
-Single source of truth: `tools/design.py` (parts, nets) and `tools/layout.py` (placement).
+Single source of truth: `tools/design.py` (parts, nets) and `tools/layout.py` (placement). Run from `kicad/`
+(`KP` = `flatpak run --command=python3 --filesystem=home org.kicad.KiCad`; `gen_sch.py` needs host Python with `kiutils`):
+
+```bash
+python3 tools/gen_sch.py                    # schematic
+$KP tools/gen_pcb.py && $KP tools/prep.py   # board, placement, USB escape copper, net classes, route.dsn
+cd .scratch && docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/work \
+  -v /path/to/freerouting-2.4.1.jar:/fr.jar:ro -w /work eclipse-temurin:25-jre \
+  java -jar /fr.jar -de route.dsn -do route.ses -mp 100 --gui.enabled=false && cd ..   # Freerouting 2.x needs Java 25
+$KP tools/import_ses.py && $KP tools/hand_route.py && $KP tools/fix_usb.py   # import, USB D+/D- swap, check
+$KP tools/labels.py && python3 tools/add_zones.py
+kicad-cli pcb drc --refill-zones --save-board --format json -o drc.json servo-motion-controller.kicad_pcb
+bash tools/jlc_export.sh                     # gerbers.zip, BOM.csv, CPL.csv, schematic.pdf
+bash tools/render.sh ...                     # 3D renders
+```
+
+`hand_route.py` routes the J6 -> U4 USB pair (it has to swap sides once, which Freerouting leaves open), gives U4 its own
+GND via, and removes dangling stubs Freerouting leaves behind. Freerouting only offers vias of 0.3 mm drill or larger,
+so the board stays in JLC's standard via tier (no small-hole surcharge).
 
 ## Status
-ERC 0 errors. DRC 0 electrical errors, 0 unconnected. About 25 cosmetic silkscreen warnings remain.
+ERC 0 errors. DRC 0 errors, 0 unconnected. 30 cosmetic silkscreen warnings remain (overlapping reference text).
 **Not bench tested. Not simulated.**
 
 ## Known limits
 - Relay: 10 A at 28 VDC / 125-240 VAC resistive (Songle datasheet). Not designed for mains: contact clearances are too small. RLY_COM / RLY_NO traces are 3.0 mm wide on 2 oz copper (IPC-2221 asks 3.6 mm for 10 A / 10 C rise).
 - Input: 5-12 V DC. Wrong polarity is blocked (board stays off), not corrected. From 5 V in the servo rail sags to about 4.3-4.5 V (the TPS54560B needs about 5.7 V in for a 5.0 V output); the 3.3 V logic rail is fine down to 4.5 V in.
 - The servo buffers' behaviour while the servo rail is off (back-power) has not been checked. The relay contact pinout comes from the Songle drawing as read from the PDF, not verified on hardware.
-- Some text notes on the schematic sheet are left over from rev A (e.g. "3 V coil", "IO20 = relay", "6.0 V" servo rail). The part values and nets are current; the notes are not.
+
+## Revision history
+- **rev D**: USB-C J6 turned 180° so the receptacle faces the board edge (rev C had it facing inward); all vias 0.3 mm drill
+  or larger (rev C had 14 × 0.2 mm vias, a JLC surcharge); U3 = TPS54202DDCT (C2070672, in stock; never the TPS54202**H**,
+  whose EN defaults to off); SW4 LCSC number C367376; schematic notes brought up to date; firmware env `servo_pcb_c3`.
+- **rev C**: 5-12 V input with a P-FET reverse-polarity block, ideal-diode OR-ing for the logic rail.

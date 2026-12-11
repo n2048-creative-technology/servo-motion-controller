@@ -147,15 +147,15 @@ for i, net in enumerate(D.PWR_FLAG_NETS):
 
 # design notes
 notes = [
- ("SERVO RAIL: TPS54560B 400 kHz, 6.0 V (R2/R3 per datasheet eq.42). Input range 5-12 V: for VIN < ~7 V the rail runs in "
-  "dropout (tracks VIN - ~0.5 V); servo max = 5 A. Compensation (R5/C6/C7), RT (R4), L1, D2, output caps follow TI Fig.32 rescaled 5 V -> 6 V.", (170, 12)),
- ("3V3 LOGIC: TPS54202 (28 V max). Table 7-2 (3.3 V): L=10 uH, R2=100k, R3=22.1k, C6=56 pF, Cout 44 uF. Fed from VIN_P (B5819W) or USB VBUS "
-  "(AO3401A ideal diode), so the MCU runs from USB alone while the servo rail is off.", (30, 150)),
- ("MCU: ESP32-C3-WROOM-02U (U.FL antenna connector on module; 50 ohm 2.4 GHz antenna). EN: 10k/1uF (datasheet Fig 9-1). "
-  "GPIO9 boot pull-up + BOOT button; GPIO8 and GPIO2 pulled high. Native USB D-/D+ on GPIO18/19 (upload + serial). "
-  "Pins match firmware/Config.h: IO10=servo X, IO5=servo Y, IO20=relay.", (170, 150)),
- ("RELAY: 3 V coil on 3V3 through 2N7002, flyback 1N4148W. Pole A on J5 (COM/NO/NC). Contact rating 1 A @ 30 VDC / 0.3 A @ 125 VAC. "
-  "NOT for mains loads - use an external SSR/contactor for those.", (170, 280)),
+ ("SERVO RAIL: TPS54560B 400 kHz, 5.0 V default (R2 53.6k + R28 13k, SJ1 0R fitted shorts R28); open SJ1 -> 6.0 V. "
+  "Input 5-12 V; below ~5.7 V in the rail runs in dropout. Servo max 5 A. Compensation R5/C6/C7 per TI Fig.32. Q2 (IO4 high) turns the rail off.", (170, 12)),
+ ("3V3 LOGIC: TPS54202 (28 V max, EN floating = on; never fit TPS54202H). L=10 uH, R13=100k, R14=22.1k, C21=56 pF, Cout 44 uF. "
+  "Fed from VIN_P or USB VBUS through AO3407A ideal diodes Q7/Q4, so the MCU runs from USB alone.", (30, 150)),
+ ("MCU: ESP32-C3-WROOM-02U (U.FL connector: external 2.4 GHz antenna required). EN: 10k/1uF. "
+  "GPIO9 boot pull-up + BOOT button; GPIO8 and GPIO2 pulled high. Native USB D-/D+ on GPIO18/19. "
+  "IO10 = servo X, IO5 = servo Y, IO6 = relay, IO4 = servo-rail off, IO3 = status LED (firmware env servo_pcb_c3).", (170, 150)),
+ ("RELAY: SRD-05VDC-SL-A (5 V coil) fed from the servo rail through R27, switched by AO3400A Q3, flyback 1N4148W. "
+  "J5 = NO/COM, 10 A @ 28 VDC resistive. NOT for mains loads - use an external SSR/contactor for those.", (170, 280)),
 ]
 for txt, (x, y) in notes:
     t = Text(); t.text = txt; t.position = Position(x, y, 0); t.effects = eff(); t.uuid = str(uuid.uuid4()); sch.texts.append(t)

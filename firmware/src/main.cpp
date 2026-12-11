@@ -46,6 +46,14 @@ void setup() {
   delay(200);
   Serial.println();
   Serial.println("[SELFTEST] booting servo-motion-controller");
+#if defined(SERVO_PCB_C3)
+  pinMode(SERVO_RAIL_OFF_PIN, OUTPUT);
+  digitalWrite(SERVO_RAIL_OFF_PIN, LOW); // servo rail on
+  pinMode(STATUS_LED_PIN, OUTPUT);
+  digitalWrite(STATUS_LED_PIN, HIGH);
+  Serial.printf("[SELFTEST] pcb: servo rail on (pin%d low), status led pin%d on\n", SERVO_RAIL_OFF_PIN,
+                STATUS_LED_PIN);
+#endif
   Serial.printf("[SELFTEST] firmware version=%s\n", FIRMWARE_VERSION);
 
   settingsStore.load();

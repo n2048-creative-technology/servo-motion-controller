@@ -67,13 +67,13 @@ different mechanical range.
 
 ### Custom PCB (KiCad)
 
-A purpose-built 2-layer controller board (rev C, 115 × 84 mm, four M3 corner
+A purpose-built 2-layer controller board (rev D, 115 × 84 mm, four M3 corner
 holes) that replaces the XIAO, the separate servo supply and the relay module
 with one board and one DC input. KiCad 10 project, production files for
 JLCPCB (Gerbers, BOM with LCSC numbers, CPL) and a full description live in
 [kicad/README.md](kicad/README.md).
 
-<img src="kicad/images/pcb-iso.png" alt="3D render of the rev C controller PCB: screw terminals for power in/out and relay on the sides, servo headers at the top, ESP32-C3 module bottom right" width="640">
+<img src="kicad/images/pcb-iso.png" alt="3D render of the rev D controller PCB: screw terminals for power in/out and relay on the sides, servo headers at the top, ESP32-C3 module bottom right" width="640">
 
 <img src="kicad/images/pcb-top-flat.png" alt="Top view of the PCB with silkscreen labels" width="420"> <img src="kicad/images/pcb-bottom.png" alt="Bottom view of the PCB" width="420">
 
@@ -99,11 +99,12 @@ What's on it:
 - Status LEDs for 3V3, servo rail, relay and a firmware status LED (GPIO3);
   test points on all rails and spare GPIOs.
 
-Servo pins match the `seeed_xiao_esp32c3` build (IO10 = pan, IO5 = tilt).
-**The relay is on IO6 on the PCB, not GPIO20 as in the XIAO build** (IO20 is
-the UART RX pad and would chatter the relay while flashing), so the firmware
-still needs a PCB pin profile before the relay works on this board. The PCB
-passes ERC and DRC but has **not been built or bench-tested yet**.
+Build and flash the firmware with the **`servo_pcb_c3`** environment: servo
+pins are the same as the XIAO C3 build (IO10 = pan, IO5 = tilt), but the
+**relay is on IO6** (IO20 is the UART RX pad and would chatter the relay while
+flashing), and the env also turns the servo rail on (IO4) and lights the
+status LED (IO3) at boot. The PCB passes ERC and DRC but has **not been built
+or bench-tested yet**.
 Schematic: [PDF](kicad/images/schematic.pdf).
 
 ## Access point
@@ -136,15 +137,15 @@ Schematic: [PDF](kicad/images/schematic.pdf).
 
 Requires [PlatformIO](https://platformio.org/) (`pio` CLI).
 
-**Pin the platform first**: `platform = espressif32` in `platformio.ini` is
-unpinned, and the current release of it no longer compiles `NetworkLink.cpp`
-(ESP-NOW callback signature change in arduino-esp32 3.x — see Known
-limitations at the end). Use `platform = espressif32@6.10.0`, the version this
-was developed and flashed with.
+`platform = espressif32` is unpinned. The firmware builds on both
+arduino-esp32 core 2.0.x (espressif32 6.x, what the boards on hand were
+flashed with) and core 3.x (checked with 3.3.12); `NetworkLink.cpp` picks the
+right ESP-NOW callback signature for either. Pin a version in `[env]` if you
+want reproducible binaries.
 
 ```bash
 cd firmware
-ENV=seeed_xiao_esp32c3   # or seeed_xiao_esp32s3
+ENV=seeed_xiao_esp32c3   # or seeed_xiao_esp32s3, or servo_pcb_c3 for the custom PCB
 pio run -e $ENV              # compile firmware
 pio run -e $ENV -t buildfs   # build the LittleFS web UI image
 
@@ -371,23 +372,17 @@ rather than misbehave.
 - Captive-portal auto-popup varies by phone OS; the DNS catch-all + redirect
   is best-effort, `192.168.4.1` is the documented fallback.
 - No STA/recovery network — see the access point section above.
-- Flash is fairly full (72.3% of the app partition — 947,794 of 1,310,720
-  bytes on the C3 as of v2.2.0) since `ESPAsyncWebServer` + `ArduinoJson` +
+- Flash is fairly full: 72.3% of the 1,310,720-byte app partition on the C3
+  with core 2.0.x (v2.2.0), and about 89-90% with core 3.3.x (1,161,011 bytes
+  for `seeed_xiao_esp32c3`, 1,181,433 for `servo_pcb_c3`) since `ESPAsyncWebServer` + `ArduinoJson` +
   `ESP32Servo` are meaningfully sized libraries on a 1.25MB app partition. If
   you add more features and hit the ceiling, look at a non-OTA partition
   table (`board_build.partitions`) to reclaim the unused second OTA app slot.
-- **`platform = espressif32` is unpinned in `platformio.ini`, and the current
-  release of it no longer builds this firmware.** arduino-esp32 3.x /
-  ESP-IDF 5.x changed the ESP-NOW receive callback signature, so
-  `NetworkLink.cpp`'s `esp_now_register_recv_cb(onRecvTrampoline)` fails to
-  compile: `invalid conversion from 'void (*)(const uint8_t*, const uint8_t*,
-  int)' to 'esp_now_recv_cb_t'` (the callback now takes a
-  `const esp_now_recv_info*` first argument, carrying the sender MAC in
-  `->src_addr`). This project was developed against **espressif32 6.10.0**,
-  which is still installed here and builds cleanly. Until the trampoline is
-  ported, pin it — `platform = espressif32@6.10.0` in `[env]` — or update the
-  callback signature. Everything else in this repo (the web UI filesystem
-  image included) builds on either.
+- `platform = espressif32` is unpinned in `platformio.ini`. arduino-esp32 3.x
+  changed the ESP-NOW receive callback signature (`const esp_now_recv_info*`
+  first argument); `NetworkLink.cpp` now selects the matching trampoline with
+  `ESP_ARDUINO_VERSION_MAJOR`, so both cores build. Core 3.x binaries are
+  larger (see the flash note above).
 - Master/Node mode is build-verified (`pio run` / `-t buildfs` both succeed)
   and boards on hand have been flashed and boot-confirmed over serial
   (settings v6, LittleFS OK, AP up), but the actual ESP-NOW link between a

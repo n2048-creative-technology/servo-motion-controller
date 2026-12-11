@@ -122,24 +122,28 @@ b2 = pcbnew.LoadBoard(PCB)
 def trk(net, layer, pts, w):
     for a, c in zip(pts, pts[1:]):
         t = pcbnew.PCB_TRACK(b2); t.SetStart(V(*a)); t.SetEnd(V(*c)); t.SetWidth(MM(w)); t.SetLayer(layer); t.SetNet(b2.GetNetInfo().NetsByName()[net]); b2.Add(t)
-def via(net, x, y, d=0.45, dr=0.2):
+def via(net, x, y, d=0.6, dr=0.3):
     v = pcbnew.PCB_VIA(b2); v.SetPosition(V(x, y)); v.SetWidth(MM(d)); v.SetDrill(MM(dr)); v.SetViaType(pcbnew.VIATYPE_THROUGH)
     v.SetNet(b2.GetNetInfo().NetsByName()[net]); b2.Add(v)
 FC, BC = pcbnew.F_Cu, pcbnew.B_Cu
 j6 = b2.FindFootprintByReference("J6")
-pp = {p.GetNumber(): (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in j6.Pads() if p.GetNumber()}
-py = pp["A6"][1] - 1.15          # just beyond the inner pad end
-# D+ : B6 <-> A6 on F.Cu, passing north of the DN vias
+assert int(round(j6.GetOrientationDegrees())) % 360 == 0, "USB escape below assumes J6 at 0 deg (mating face on the bottom edge)"
+pads = {p.GetNumber(): p for p in j6.Pads() if p.GetNumber()}
+pp = {k: (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for k, p in pads.items()}
+bb = pads["A6"].GetBoundingBox()
+top, bot = pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetBottom())     # inner (board side) / outer (under the shell) pad ends
+yi = top - 0.2 - 0.075 - 0.05       # 0.15 mm track, 0.2 mm clearance to the pad row, 0.05 margin
+yo = bot + 0.2 + 0.075 + 0.05
 dp, dn = "USB_DP_RAW", "USB_DN_RAW"
-yb = py - 1.0
-trk(dp, FC, [(pp["B6"][0], pp["B6"][1]), (pp["B6"][0], yb), (pp["A6"][0], yb), (pp["A6"][0], pp["A6"][1])], 0.15)
-# D- : A7 and B7 drop to B.Cu, tied there
-for k in ("A7", "B7"):
-    trk(dn, FC, [pp[k], (pp[k][0], py)], 0.15); via(dn, pp[k][0], py)
-trk(dn, BC, [(pp["A7"][0], py), (pp["B7"][0], py)], 0.2)
-# VBUS: A4/B9 pad pair (right) and B4/A9 pair (left) are the same net but not touching -> via-in-pad, tie on B.Cu under the shell
-yv = pp["A4"][1] + 0.35
+# pad order along x: B7(D-) A6(D+) A7(D-) B6(D+). No vias (rev C used 0.45/0.2 mm vias: JLC high-precision surcharge).
+# D- : B7 <-> A7 tied on F.Cu just inboard of the pad row (passes over A6's pad end); exits upward from A7.
+trk(dn, FC, [pp["B7"], (pp["B7"][0], yi), (pp["A7"][0], yi), pp["A7"]], 0.15)
+# D+ : A6 <-> B6 tied on F.Cu just outboard of the pad row, under the receptacle body; exits upward from B6.
+trk(dp, FC, [pp["A6"], (pp["A6"][0], yo), (pp["B6"][0], yo), pp["B6"]], 0.15)
+# VBUS: A4/B9 (left) and B4/A9 (right) are separate pads of one net -> 0.6/0.3 mm via above each, tie on B.Cu
+yv = top - 0.38
 for k in ("A4", "B4"):
-    via("VBUS", pp[k][0], yv, 0.45, 0.2)
+    via("VBUS", pp[k][0], yv, 0.6, 0.3)
+    trk("VBUS", FC, [(pp[k][0], yv), pp[k]], 0.5)
 trk("VBUS", BC, [(pp["A4"][0], yv), (pp["B4"][0], yv)], 0.5)
 b2.Save(PCB); print("USB escape tracks added")
