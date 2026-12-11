@@ -25,6 +25,7 @@ J1 5-12 V --> [1] input protection --> VIN_P --+
 - [6. Servo outputs](#6-servo-outputs)
 - [7. Relay output](#7-relay-output)
 - [8. Indicators, test points and mounting](#8-indicators-test-points-and-mounting)
+- [Recommended input voltage](#recommended-input-voltage)
 - [Net colour key](#net-colour-key)
 
 ## 1. Power input, protection and main switch
@@ -73,7 +74,7 @@ A TI TPS54560B step-down converter makes the **V_SERVO** rail for the servos and
 - **Frequency and loop:** R4 on the RT pin sets 400 kHz. R5, C6 and C7 are the compensation network from TI's reference design.
 - **Enable:** Q2 pulls EN low when IO4 is high, which switches the rail off from firmware. R7 limits the gate current, R6 keeps the rail on when the GPIO is floating.
 - **Indicator:** R8 and D3 light a red LED while the rail is present.
-- **Limits:** below about 5.7 V input the converter runs in dropout, so the rail sags below 5.0 V. Not simulated.
+- **Minimum input (TI dropout equation 1, datasheet values at 5 A):** 5.0 V setting needs about 5.7 V at the buck input, about 6.0 V at J1. 6.0 V setting (SJ1 removed) needs about 6.75 V at the buck, about 7.0 V at J1 (about 6.3 V at J1 for 1 A). Below that the rail sags under load. Calculated, not simulated or measured. See the recommended input voltage section.
 
 
 | Ref | Part | LCSC | Why it is there |
@@ -277,6 +278,29 @@ K1 is a Songle SRD-05VDC-SL-A (5 V coil, one normally-open contact, 10 A at 28 V
 | TP6 | IO1 |  | Test point: spare GPIO IO1 |
 | TP7 | IO7 |  | Test point: spare GPIO IO7 |
 | TP8 | RLY_G |  | Test point: relay gate (Q3) |
+
+## Recommended input voltage
+
+**Use a regulated 9 V DC supply (8-10 V is fine), rated for at least 3 A (4 A or more for 6 V servos under full load).** Calculated from the datasheets, not bench-tested.
+
+| Input at J1 | Result |
+|---|---|
+| below about 6 V | 5.0 V servo rail sags under heavy load; 6.0 V setting not reachable |
+| about 6-7 V | 5.0 V setting holds; 6.0 V setting only at light load (about 6.3 V needed at 1 A) |
+| **8-10 V (9 V ideal)** | **everything in regulation with margin: 5.0 V or 6.0 V servo rail, 3.3 V logic, relay coil, buffers** |
+| 12 V | works, but equals the TVS D1 standoff (12 V; it conducts above about 13.3 V), so a supply reading 12.6 V or more leaves D1 in leakage; servo buck runs hotter |
+| above about 13 V | D1 clamps; do not use |
+
+Why 9 V:
+- **Servo rail:** 5 A at 5.0 V needs about 6.0 V at J1; at the 6.0 V setting about 7.0 V. At 9 V both have about 2 V of margin.
+- **3.3 V logic:** the TPS54202 needs 4.5 V or more.
+- **Main switch Q1:** gate drive is about 0.91 x Vin, so about -8.2 V at 9 V, close to the -10 V point where the AO4407A datasheet gives 13 mOhm (gate limit 25 V).
+- **Input TVS D1 (SMBJ12A):** about 3 V of margin below its conduction point.
+- **Heat and current:** a lower input means a smaller buck loss; 5 A out draws about 3 A from 9 V.
+- **Avoid unregulated "9 V" adapters:** they can read well above 12 V without load and trip D1.
+- **USB-C alone** powers only the ESP32 and the 3.3 V logic; the servo rail and relay stay off.
+
+Voltages on each part at 9 V in: servo headers 5.0 V (6.0 V without SJ1), servo signal buffers about 4.7 V (5.7 V in 6 V mode), relay coil about 4.69 V (about 5.6 V in 6 V mode), ESP32 and logic 3.3 V.
 
 ## Net colour key
 

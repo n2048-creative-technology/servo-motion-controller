@@ -25,7 +25,7 @@ BLOCKS = [
   "- **Frequency and loop:** R4 on the RT pin sets 400 kHz. R5, C6 and C7 are the compensation network from TI's reference design.\n"
   "- **Enable:** Q2 pulls EN low when IO4 is high, which switches the rail off from firmware. R7 limits the gate current, R6 keeps the rail on when the GPIO is floating.\n"
   "- **Indicator:** R8 and D3 light a red LED while the rail is present.\n"
-  "- **Limits:** below about 5.7 V input the converter runs in dropout, so the rail sags below 5.0 V. Not simulated.\n",
+  "- **Minimum input (TI dropout equation 1, datasheet values at 5 A):** 5.0 V setting needs about 5.7 V at the buck input, about 6.0 V at J1. 6.0 V setting (SJ1 removed) needs about 6.75 V at the buck, about 7.0 V at J1 (about 6.3 V at J1 for 1 A). Below that the rail sags under load. Calculated, not simulated or measured. See the recommended input voltage section.\n",
   ["U2", "C5", "L1", "D2", "R2", "R28", "SJ1", "R3", "R4", "R5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "Q2", "R6", "R7", "R8", "D3"]),
  ("03-logic-3v3", "3. Logic rail: 3.3 V from PWR_IN or USB",
   "A TI TPS54202 step-down converter makes **3V3** for the ESP32. It is powered from **VIN_LOGIC**, which comes from either the main input or USB-C.\n\n"
@@ -80,6 +80,30 @@ EXTRA = {"H1": "M3 mounting hole (corner)", "H2": "M3 mounting hole (corner)", "
          "TP1": "Test point: 3.3 V rail", "TP2": "Test point: ground", "TP3": "Test point: servo rail", "TP4": "Test point: switched input",
          "TP5": "Test point: spare GPIO IO0", "TP6": "Test point: spare GPIO IO1", "TP7": "Test point: spare GPIO IO7", "TP8": "Test point: relay gate (Q3)"}
 
+RECOMMENDED = """## Recommended input voltage
+
+**Use a regulated 9 V DC supply (8-10 V is fine), rated for at least 3 A (4 A or more for 6 V servos under full load).** Calculated from the datasheets, not bench-tested.
+
+| Input at J1 | Result |
+|---|---|
+| below about 6 V | 5.0 V servo rail sags under heavy load; 6.0 V setting not reachable |
+| about 6-7 V | 5.0 V setting holds; 6.0 V setting only at light load (about 6.3 V needed at 1 A) |
+| **8-10 V (9 V ideal)** | **everything in regulation with margin: 5.0 V or 6.0 V servo rail, 3.3 V logic, relay coil, buffers** |
+| 12 V | works, but equals the TVS D1 standoff (12 V; it conducts above about 13.3 V), so a supply reading 12.6 V or more leaves D1 in leakage; servo buck runs hotter |
+| above about 13 V | D1 clamps; do not use |
+
+Why 9 V:
+- **Servo rail:** 5 A at 5.0 V needs about 6.0 V at J1; at the 6.0 V setting about 7.0 V. At 9 V both have about 2 V of margin.
+- **3.3 V logic:** the TPS54202 needs 4.5 V or more.
+- **Main switch Q1:** gate drive is about 0.91 x Vin, so about -8.2 V at 9 V, close to the -10 V point where the AO4407A datasheet gives 13 mOhm (gate limit 25 V).
+- **Input TVS D1 (SMBJ12A):** about 3 V of margin below its conduction point.
+- **Heat and current:** a lower input means a smaller buck loss; 5 A out draws about 3 A from 9 V.
+- **Avoid unregulated "9 V" adapters:** they can read well above 12 V without load and trip D1.
+- **USB-C alone** powers only the ESP32 and the 3.3 V logic; the servo rail and relay stay off.
+
+Voltages on each part at 9 V in: servo headers 5.0 V (6.0 V without SJ1), servo signal buffers about 4.7 V (5.7 V in 6 V mode), relay coil about 4.69 V (about 5.6 V in 6 V mode), ESP32 and logic 3.3 V.
+"""
+
 listed = [r for _, _, _, refs in BLOCKS for r in refs]
 dup = [r for r, c in collections.Counter(listed).items() if c > 1]
 missing = sorted(set(P) - set(listed)); extra = sorted(set(listed) - set(P))
@@ -100,14 +124,14 @@ L = ["# Hardware design documentation", "",
      "                      +--> [3] 3.3 V buck --> [4] ESP32-C3 <--> [5] USB-C (also powers [3] alone)", "```", "",
      "## Contents", ""]
 for fn, title, _p, _r in BLOCKS: L.append(f"- [{title}](#{title.lower().replace(' ', '-').replace(':', '').replace('.', '').replace(',', '').replace('(', '').replace(')', '').replace('/', '')})")
-L.append("- [Net colour key](#net-colour-key)"); L.append("")
+L.append("- [Recommended input voltage](#recommended-input-voltage)"); L.append("- [Net colour key](#net-colour-key)"); L.append("")
 for fn, title, prose, refs in BLOCKS:
     L += [f"## {title}", "", f"![{title}]({fn}.svg)", "", f"[PNG]({fn}.png) · [SVG]({fn}.svg)", "", prose, "", "| Ref | Part | LCSC | Why it is there |", "|---|---|---|---|"]
     for r in sorted(refs, key=natkey):
         p = P[r]; note = (p["note"] or EXTRA.get(r, "")).replace("|", "/").replace("\n", " ")
         L.append(f"| {r} | {p['value']} | {p['lcsc'] or ''} | {note} |")
     L.append("")
-L += ["## Net colour key", "", "Wires and net names in the diagrams: red = input supply (VIN_*), purple = servo rail and its switched outputs, orange = 3.3 V, teal = USB / VBUS, blue = GPIO and signals, black = ground.", "",
+L += [RECOMMENDED, "## Net colour key", "", "Wires and net names in the diagrams: red = input supply (VIN_*), purple = servo rail and its switched outputs, orange = 3.3 V, teal = USB / VBUS, blue = GPIO and signals, black = ground.", "",
       f"Parts documented: {len(listed)} of {len(P)} on the board (every reference in `design.py` appears exactly once).", ""]
 open(OUT, "w").write("\n".join(L))
 print("wrote", OUT, len(L), "lines;", len(listed), "parts")
