@@ -11,6 +11,8 @@ one DC input powers an ESP32-C3 module, two hobby servos (pan / tilt) and a 10 A
 
 Schematic: [PDF](images/schematic.pdf) · [SVG](images/servo-motion-controller.svg) · [PNG](images/schematic.png)
 
+**Hardware design documentation** (block diagrams, every component explained): [`doc/README.md`](doc/README.md)
+
 ## What's on the board
 
 | Block | Parts | Notes |

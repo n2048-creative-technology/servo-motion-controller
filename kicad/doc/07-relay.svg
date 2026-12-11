@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="105 42 985 399" width="985" height="399">
+<rect x="105" y="42" width="985" height="399" fill="#ffffff"/>
+<text x="119" y="66" font-size="17" font-weight="bold" fill="#111" font-family="DejaVu Sans, Arial, sans-serif">7  Relay output: 10 A dry contact (NO / COM) driven from IO6</text>
+<path d="M185.0,120.0 L197.0,120.0" stroke="#8e44ad" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M223.0,120.0 L235.0,120.0" stroke="#8e44ad" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M197.0,126.0 L197.0,114.0 L223.0,114.0 L223.0,126.0 L197.0,126.0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210.0" y="100.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">R27</text>
+<text x="210.0" y="113.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">4.7R 1/4W</text>
+<path d="M185.0,120.0 L175.0,120.0" stroke="#8e44ad" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172.0" y="123.5" font-size="10.5" text-anchor="end" font-weight="bold" fill="#8e44ad" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">V_SERVO</text>
+<path d="M235.0,120.0 L686.0,120.0" stroke="#8e44ad" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M686.0,120.0 L686.0,144.0" stroke="#8e44ad" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M686.0,176.0 L686.0,200.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="678.0" y="144.0" width="16.0" height="32.0" rx="0" stroke="#222" stroke-width="1.8" fill="none"/>
+<path d="M678.0,151.0 L694.0,145.0" stroke="#222" stroke-width="1.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M678.0,157.0 L694.0,151.0" stroke="#222" stroke-width="1.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M678.0,163.0 L694.0,157.0" stroke="#222" stroke-width="1.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M678.0,169.0 L694.0,163.0" stroke="#222" stroke-width="1.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M678.0,175.0 L694.0,169.0" stroke="#222" stroke-width="1.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M718.0,120.0 L718.0,140.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M718.0,200.0 L718.0,182.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M718.0,140.0 L707.0,174.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="718.0" cy="140.0" r="2.4" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<circle cx="718.0" cy="182.0" r="2.4" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<path d="M694.0,160.0 L712.0,160.0" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="730.0" y="156.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">K1</text>
+<text x="730.0" y="169.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">SRD-05VDC-SL-A</text>
+<circle cx="600.0" cy="120.0" r="2.8" fill="#8e44ad"/>
+<circle cx="510.0" cy="120.0" r="2.8" fill="#8e44ad"/>
+<path d="M600.0,200.0 L600.0,182.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M600.0,168.0 L600.0,150.0" stroke="#8e44ad" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="608.0,182.0 592.0,182.0 600.0,168.0" stroke="#222" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/>
+<path d="M609.0,168.0 L591.0,168.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="614.0" y="172.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">D6</text>
+<text x="614.0" y="185.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">1N4148W</text>
+<path d="M600.0,120.0 L600.0,150.0" stroke="#8e44ad" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510.0,150.0 L510.0,162.0" stroke="#8e44ad" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510.0,188.0 L510.0,200.0" stroke="#333333" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M504.0,162.0 L516.0,162.0 L516.0,188.0 L504.0,188.0 L504.0,162.0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="524.0" y="172.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">R22</text>
+<text x="524.0" y="185.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">1k</text>
+<path d="M510.0,120.0 L510.0,150.0" stroke="#8e44ad" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510.0,225.0 L510.0,243.0" stroke="#333333" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510.0,257.0 L510.0,275.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="502.0,243.0 518.0,243.0 510.0,257.0" stroke="#222" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/>
+<path d="M501.0,257.0 L519.0,257.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520.0,246.0 L529.0,238.0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="529.0,238.0 523.6,239.5 526.9,243.2" stroke="#222" stroke-width="0.6" fill="#222" stroke-linejoin="round"/>
+<path d="M520.0,253.0 L529.0,245.0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="529.0,245.0 523.6,246.5 526.9,250.2" stroke="#222" stroke-width="0.6" fill="#222" stroke-linejoin="round"/>
+<text x="534.0" y="247.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">D7</text>
+<text x="534.0" y="260.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">yellow-green</text>
+<path d="M510.0,200.0 L510.0,225.0" stroke="#333333" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M686.0,200.0 L686.0,300.0 L330.0,300.0" stroke="#a04000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M600.0,200.0 L600.0,300.0" stroke="#a04000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510.0,275.0 L510.0,300.0" stroke="#a04000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="600.0" cy="300.0" r="2.8" fill="#a04000"/>
+<circle cx="510.0" cy="300.0" r="2.8" fill="#a04000"/>
+<path d="M300.0,325.0 L319.0,325.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M319.0,314.0 L319.0,336.0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.0,312.0 L324.0,319.0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.0,322.0 L324.0,328.0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.0,331.0 L324.0,338.0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330.0,300.0 L330.0,315.0 L324.0,315.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330.0,350.0 L330.0,335.0 L324.0,335.0" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.0,325.0 L330.0,325.0 L330.0,335.0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="324.0,325.0 329.0,322.4 329.0,327.6" stroke="#222" stroke-width="0.6" fill="#222" stroke-linejoin="round"/>
+<text x="354.0" y="322.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">Q3</text>
+<text x="354.0" y="335.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">AO3400A</text>
+<path d="M330.0,350.0 L330.0,358.0" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M321.0,358.0 L339.0,358.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.5,362.5 L335.5,362.5" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M328.0,367.0 L332.0,367.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M175.0,325.0 L187.0,325.0" stroke="#1f5fa8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M213.0,325.0 L225.0,325.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M187.0,331.0 L187.0,319.0 L213.0,319.0 L213.0,331.0 L187.0,331.0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="200.0" y="305.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">R20</text>
+<text x="200.0" y="318.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">100R</text>
+<path d="M175.0,325.0 L165.0,325.0" stroke="#1f5fa8" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="162.0" y="328.5" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f5fa8" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">IO6</text>
+<path d="M225.0,325.0 L300.0,325.0" stroke="#a04000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="265.0" cy="325.0" r="2.8" fill="#a04000"/>
+<path d="M265.0,325.0 L265.0,350.0" stroke="#a04000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M265.0,350.0 L265.0,362.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M265.0,388.0 L265.0,400.0" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M259.0,362.0 L271.0,362.0 L271.0,388.0 L259.0,388.0 L259.0,362.0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="279.0" y="372.0" font-size="12" text-anchor="start" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">R21</text>
+<text x="279.0" y="385.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">4.7k</text>
+<path d="M265.0,400.0 L265.0,408.0" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256.0,408.0 L274.0,408.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M259.5,412.5 L270.5,412.5" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M263.0,417.0 L267.0,417.0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M718.0,120.0 L732.0,120.0" stroke="#a04000" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="735.0" y="123.5" font-size="10.5" text-anchor="start" font-weight="bold" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">RLY_COM</text>
+<path d="M718.0,200.0 L732.0,200.0" stroke="#a04000" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="735.0" y="203.5" font-size="10.5" text-anchor="start" font-weight="bold" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">RLY_NO</text>
+<rect x="940.0" y="140.0" width="110.0" height="66.0" rx="0" stroke="#6b5b00" stroke-width="1.8" fill="#e4eef7"/>
+<text x="945.0" y="163.5" font-size="10.5" text-anchor="start" font-weight="bold" fill="#333" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">NO</text>
+<text x="936.0" y="157.0" font-size="8.5" text-anchor="end" font-weight="normal" fill="#777" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">1</text>
+<path d="M922.0,160.0 L940.0,160.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M922.0,160.0 L908.0,160.0" stroke="#a04000" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="905.0" y="163.5" font-size="10.5" text-anchor="end" font-weight="bold" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">RLY_NO</text>
+<text x="945.0" y="189.5" font-size="10.5" text-anchor="start" font-weight="bold" fill="#333" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">COM</text>
+<text x="936.0" y="183.0" font-size="8.5" text-anchor="end" font-weight="normal" fill="#777" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">2</text>
+<path d="M922.0,186.0 L940.0,186.0" stroke="#a04000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M922.0,186.0 L908.0,186.0" stroke="#a04000" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="905.0" y="189.5" font-size="10.5" text-anchor="end" font-weight="bold" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">RLY_COM</text>
+<text x="995.0" y="132.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#111" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">J5  RELAY OUT NO/COM</text>
+<text x="780.0" y="350.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">Contacts 10 A @ 28 VDC / 125-240 VAC resistive.</text>
+<text x="780.0" y="366.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#a04000" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">Dry contact: wire J5 with &gt;= 1.5 mm2.</text>
+<text x="210.0" y="260.0" font-size="10" text-anchor="start" font-weight="normal" fill="#555" font-style="normal" font-family="DejaVu Sans, Arial, sans-serif">R27 4.7R: coil gets 4.69 V on 5.0 V</text>
+</svg>
