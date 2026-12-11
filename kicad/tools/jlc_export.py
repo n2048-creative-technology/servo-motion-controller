@@ -49,12 +49,14 @@ for f in sorted(b.GetFootprints(), key=lambda f: (re.sub(r"\d+", "", f.GetRefere
     rot = rot % 360
     side = "Bottom" if f.IsFlipped() else "Top"
     rows.append([ref, f"{x:.4f}mm", f"{-y:.4f}mm", side, f"{rot:.1f}"])
-    key = (f.GetValue(), fpname, lcsc)
-    groups.setdefault(key, []).append(ref)
+    key = (fpname, lcsc)          # one line per LCSC part: JLC refuses several BOM lines that match the same part
+    g = groups.setdefault(key, {"vals": [], "refs": []})
+    g["refs"].append(ref)
+    if f.GetValue() not in g["vals"]: g["vals"].append(f.GetValue())
 
 with open(os.path.join(OUT, "CPL.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]); w.writerows(rows)
 with open(os.path.join(OUT, "BOM.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-    for (val, fp, lcsc), refs in groups.items(): w.writerow([val, ",".join(refs), fp, lcsc])
+    for (fp, lcsc), g in groups.items(): w.writerow([" / ".join(g["vals"]), ",".join(g["refs"]), fp, lcsc])
 print(f"CPL: {len(rows)} placements, BOM: {len(groups)} lines -> {OUT}")
