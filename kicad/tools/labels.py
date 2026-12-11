@@ -37,9 +37,10 @@ text("+", 13.4, 13.46, 0, 1.4); text("-", 13.4, 18.54, 0, 1.4); text("PWR IN", 1
 # J2 power out: pin1 = +, pin2 = -
 text("+", 13.4, 32.5, 0, 1.4); text("-", 13.4, 37.5, 0, 1.4); text("PWR OUT", 15.2, 35.0, 90, 1.0)
 # servo headers (vertical): 1 GND, 2 V+, 3 signal; labels left of each pin
-for x0, name in ((88.5, "X"), (94.5, "Y")):
-    for i, s in enumerate(("-", "+", "S")): text(s, x0 - 2.4, 2.9 + 2.54 * i, 0, 1.0)
-    text("SERVO " + name, x0 + 2.6, 5.4, 90, 0.8)
+# (rev E: R11 sits between the headers, so J3 is labelled on its left and J4 on its right)
+for x0, side, name, xn, sz in ((88.5, -1, "X", 84.4, 0.8), (94.5, +1, "Y", 98.35, 0.7)):
+    for i, s in enumerate(("-", "+", "S")): text(s, x0 + 2.4 * side, 2.9 + 2.54 * i, 0, 1.0)
+    text("SERVO " + name, xn, 5.4, 90, sz)
 # relay terminal J5: pin1 NO (y 51.1), pin2 COM (y 46.0)
 text("NO", 106.0, 54.6, 0, 1.0); text("COM", 105.0, 41.6, 0, 1.0); text("RELAY 10A", 109.0, 36.8, 0, 0.9)
 # USB-C
@@ -95,19 +96,22 @@ for f in sorted(refs, key=lambda f: f.GetReference()):
     l, t, r_, bt = rect(cb); cx, cy = (l + r_) / 2, (t + bt) / 2
     h = T(fld.GetTextHeight()); p0 = fld.GetPosition(); a0 = fld.GetTextAngleDegrees()
     cands = []
-    for d in (0.0, 0.4, 0.8, 1.2, 1.6):
+    for d in (0.0, 0.4, 0.8, 1.2, 1.6, 2.2, 2.8):
         cands += [(cx, t - h / 2 - 0.15 - d, 0), (cx, bt + h / 2 + 0.15 + d, 0),
                   (l - h / 2 - 0.15 - d, cy, 90), (r_ + h / 2 + 0.15 + d, cy, 90)]
-        for sx in (-1.5, 1.5, -3.0, 3.0):
+        for sx in (-1.5, 1.5, -3.0, 3.0, -4.5, 4.5):
             cands += [(cx + sx, t - h / 2 - 0.15 - d, 0), (cx + sx, bt + h / 2 + 0.15 + d, 0)]
     for sz, (x, y, a) in [(sz, c) for sz in (h, 0.8) for c in cands]:    # crowded spots: retry at 0.8 mm text
         fld.SetTextSize(pcbnew.VECTOR2I(MM(sz), MM(sz))); fld.SetTextAngleDegrees(a); fld.SetPosition(V(x, y))
         if ok(ref, rect(fld.GetBoundingBox())): moved.append(ref + ("(0.8)" if sz != h else "")); break
     else:
         fld.SetTextSize(pcbnew.VECTOR2I(MM(h), MM(h)))
-        fld.SetTextAngleDegrees(a0); fld.SetPosition(p0)      # nothing better: keep the library position
-        print("labels: no free spot for", ref, "(kept)")
-    placed_refs[ref] = rect(fld.GetBoundingBox())
+        fld.SetTextAngleDegrees(a0); fld.SetPosition(p0)
+        if ok(ref, rect(fld.GetBoundingBox()), own=False):
+            print("labels: no better spot for", ref, "(library position kept)")
+        else:                                                  # would collide: leave it off the silkscreen (F.Fab keeps it)
+            fld.SetVisible(False); print("labels: no free spot for", ref, "-> hidden on silkscreen")
+    if fld.IsVisible(): placed_refs[ref] = rect(fld.GetBoundingBox())
 print("labels: references moved:", " ".join(moved))
 
 # credit on the bottom side (mirrored so it reads correctly from behind)
@@ -147,5 +151,23 @@ while y < y0 + H - 2.5:
             v = pcbnew.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetNet(gnd); b.Add(v); placed.append((x, y))
         x += 6.0
     y += 6.0
-print("labels done; stitching vias:", len(placed))
+# second pass: fill gaps in via coverage (1 mm search grid, a via wherever none is within 4 mm). This also ties
+# pour pieces that signal tracks enclose on one layer to the plane on the other, so zone fill keeps them.
+gvias = [(s[0], s[1]) for s in segs if s[5] == "GND" and s[0] == s[2] and s[1] == s[3]] + placed
+gap = 0
+y = y0 + 2.0
+while y < y0 + H - 2.0:
+    x = x0 + 2.0
+    while x < x0 + W - 2.0:
+        if all(math.hypot(x - gx, y - gy) > 4.0 for gx, gy in gvias) \
+           and all(dseg(x, y, s) > (0.5 if s[5] in ("RLY_COM", "RLY_NO") else 0.2) + 0.3 + 0.25 for s in segs if s[5] != "GND") \
+           and all(dseg(x, y, s) > 0.3 + 0.2 for s in segs if s[5] == "GND") \
+           and all(dbox(x, y, p) > (0.5 if p[4] in ("RLY_COM", "RLY_NO") else 0.2) + 0.3 + 0.25 for p in pads if p[4] != "GND") \
+           and all(dbox(x, y, p) > 0.3 + 0.3 for p in pads if p[4] == "GND") \
+           and all(math.hypot(x - hx, y - hy) > 4.6 for hx, hy in holes):
+            v = pcbnew.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetNet(gnd); b.Add(v)
+            gvias.append((x, y)); gap += 1
+        x += 1.0
+    y += 1.0
+print("labels done; stitching vias:", len(placed), "+ gap fill:", gap)
 b.Save(P)

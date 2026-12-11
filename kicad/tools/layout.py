@@ -55,3 +55,24 @@ FIXED.update({"SW3": (9.0, 62.0, 0), "SW4": (8.0, 49.5, 0), "Q5": (91.5, 29.0, 0
 # rev D: USB-C J6 was rotated 180 deg (mating face pointing into the board). At 0 deg the HRO TYPE-C-31-M-12 mating face
 # is at local y = +3.65 mm, so y = BOARD_H - 3.65 puts it flush with the bottom edge (signal pads at the rear, inboard).
 FIXED.update({"J6": (55.0, 84.0 - 3.65, 0)})
+
+# rev E: power-layout review (TI TPS54560B sec.10.1, TPS54202 sec.7.4, Espressif WROOM-02U fig.9-1)
+FIXED.update({
+    # input: Q8 turned so VIN_RP (pins 1-3) faces Q1 -> Q8 -> Q1 on F.Cu, no vias in the 7 A path
+    "Q8": (24.0, 9.0, 180), "R38": (29.5, 6.0, 0),
+    # servo buck: Cin at VIN/GND, catch diode above SW with its anode next to Cin GND (minimum hot loop),
+    # BOOT cap beside SW (trace on B.Cu, TI fig.57), RT at its pin, COMP/FB network at pins 5/6
+    "C3": (52.8, 17.0, 90), "C2": (55.3, 17.0, 90), "C4": (57.45, 18.6, 90),
+    "D2": (66.5, 13.8, 180), "C5": (66.9, 18.9, 90), "L1": (77.6, 17.5, 0), "TP4": (49.9, 17.2, 0),
+    "R4": (56.7, 22.2, 180), "C7": (67.3, 21.4, 0), "R5": (67.3, 23.1, 0), "C6": (69.9, 22.9, 270),
+    "R3": (64.8, 25.0, 270), "R28": (66.6, 26.0, 90), "SJ1": (68.4, 26.0, 90), "R2": (70.4, 26.6, 270),
+    "C23": (62.1, 4.9, 180), "C24": (68.5, 4.9, 180), "R12": (65.3, 4.9, 0),
+    # servo outputs: load switches under their headers, drains facing the header (MOT_X/Y on F.Cu, no via)
+    "Q5": (89.4, 14.4, 90), "Q6": (95.4, 14.4, 90), "R11": (91.5, 6.4, 270),
+    "R33": (91.0, 21.4, 0), "R34": (97.0, 21.4, 0), "C11": (92.0, 26.0, 0), "D11": (103.0, 24.0, 0), "TP3": (106.5, 20.0, 0),
+    # 3V3 buck: inductor on the SW side, Cin under VIN, output caps by the GND pin, FB divider at FB
+    "L2": (39.3, 62.6, 180), "C16": (40.3, 58.6, 0), "C17": (40.3, 56.4, 0), "C14": (44.7, 65.4, 0), "C13": (44.7, 67.2, 0),
+    "C15": (46.0, 58.6, 0), "R13": (48.8, 63.1, 180), "C21": (48.8, 61.4, 180), "R14": (48.0, 65.6, 270),
+    # ESP32 module: 0.1 uF + 10 uF right at the 3V3 pin
+    "C19": (108.6, 60.2, 270), "C18": (110.4, 60.2, 270),
+})

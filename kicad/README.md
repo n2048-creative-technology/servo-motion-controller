@@ -1,4 +1,4 @@
-# Servo Motion Controller PCB (rev D, 115 x 84 mm, 2 layers, 2 oz Cu recommended)
+# Servo Motion Controller PCB (rev E, 115 x 84 mm, 2 layers, 2 oz Cu recommended)
 
 A carrier board that turns the firmware in [`../firmware`](../firmware) into a finished, installation-ready unit:
 one DC input powers an ESP32-C3 module, two hobby servos (pan / tilt) and a 10 A relay for a light.
@@ -66,21 +66,27 @@ Single source of truth: `tools/design.py` (parts, nets) and `tools/layout.py` (p
 (`KP` = `flatpak run --command=python3 --filesystem=home org.kicad.KiCad`; `gen_sch.py` needs host Python with `kiutils`):
 
 ```bash
-python3 tools/gen_sch.py                    # schematic
-$KP tools/gen_pcb.py && $KP tools/prep.py   # board, placement, USB escape copper, net classes, route.dsn
-cd .scratch && docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/work \
-  -v /path/to/freerouting-2.4.1.jar:/fr.jar:ro -w /work eclipse-temurin:25-jre \
-  java -jar /fr.jar -de route.dsn -do route.ses -mp 100 --gui.enabled=false && cd ..   # Freerouting 2.x needs Java 25
-$KP tools/import_ses.py && $KP tools/hand_route.py && $KP tools/fix_usb.py   # import, USB D+/D- swap, check
-$KP tools/labels.py && python3 tools/add_zones.py
-kicad-cli pcb drc --refill-zones --save-board --format json -o drc.json servo-motion-controller.kicad_pcb
+PY=python3 bash tools/build.sh /path/to/freerouting-2.4.1.jar   # schematic -> board -> route -> zones -> ERC + DRC
 bash tools/jlc_export.sh                     # gerbers.zip, BOM.csv, CPL.csv, schematic.pdf
 bash tools/render.sh ...                     # 3D renders
 ```
 
-`hand_route.py` routes the J6 -> U4 USB pair (it has to swap sides once, which Freerouting leaves open), gives U4 its own
-GND via, and removes dangling stubs Freerouting leaves behind. Freerouting only offers vias of 0.3 mm drill or larger,
-so the board stays in JLC's standard via tier (no small-hole surcharge).
+`build.sh` runs, in order: `gen_sch.py` (schematic), `gen_pcb.py` (board, placement, USB escape copper),
+`pre_route.py`, `prep.py` (net classes, `route.dsn`), Freerouting in Docker (2.x needs Java 25), `import_ses.py`,
+`post_route.py` (removes dangling stubs), `labels.py` (silkscreen, reference de-overlap, GND stitching vias),
+`add_zones.py`, then ERC and DRC with schematic parity. Freerouting is not deterministic: if DRC reports an unconnected
+item, run it again.
+
+`pre_route.py` lays down the copper that should not be left to an autorouter, as locked tracks that Freerouting treats
+as fixed. Coordinates come from the pads, so a placement change in `layout.py` carries the copper with it:
+- the whole input path J1 -> F1 -> Q8 -> Q1 -> C1/C3/C2 -> U2 VIN, 2 mm wide on the top layer (no via carries input current);
+- the TPS54560B hot loop as TI's layout example shows it (datasheet sec. 10.1, fig. 57): input caps beside VIN,
+  a topside ground strip from the caps to the catch-diode anode and the PowerPAD, SW -> D2 -> L1 short and wide,
+  BOOT on the bottom layer so the topside ground stays whole;
+- the servo rail L1 -> C8/C9/C10/C11 -> both load-switch sources, and MOT_X / MOT_Y from the drains to the headers, top layer only;
+- the TPS54202 SW / VIN / GND connections (datasheet sec. 7.4), and 10 uF + 100 nF on the ESP32 module's 3V3 pin;
+- the J6 -> U4 USB pair (it swaps sides once: D- hops under D+ between two vias) and U4's own GND via.
+All vias are 0.3 mm drill or larger, so the board stays in JLC's standard via tier.
 
 ## Status
 ERC: 0 errors, 0 warnings. DRC (with schematic parity): 0 errors, 0 warnings, 0 unconnected, 0 parity issues.
@@ -93,6 +99,12 @@ ERC: 0 errors, 0 warnings. DRC (with schematic parity): 0 errors, 0 warnings, 0 
 - The servo buffers' behaviour while the servo rail is off (back-power) has not been checked. The relay contact pinout comes from the Songle drawing as read from the PDF, not verified on hardware.
 
 ## Revision history
+- **rev E**: power layout reworked against the TI and Espressif layout guidance, power copper routed by hand
+  (`pre_route.py`): every high-current net (input, servo rail, motor outputs, relay contacts) now stays on the top
+  layer, where rev D sent the 7 A input through the bottom layer on single vias; the TPS54560B input caps sit at the
+  VIN pin (rev D: 5-10 mm away), the catch diode and inductor next to SW, the feedback divider at FB (rev D: 15 mm away);
+  the TPS54202 input cap and inductor at their pins; C18/C19 at the ESP32 module's 3V3 pin (rev D: 18 mm away);
+  a GND stitching via within 4 mm of every point of the pour; servo header labels clear of R11.
 - **rev D**: USB-C J6 turned 180° so the receptacle faces the board edge (rev C had it facing inward); all vias 0.3 mm drill
   or larger (rev C had 14 × 0.2 mm vias, a JLC surcharge); U3 = TPS54202DDCT (C2070672, in stock; never the TPS54202**H**,
   whose EN defaults to off); SW4 LCSC number C367376; schematic notes brought up to date; firmware env `servo_pcb_c3`.

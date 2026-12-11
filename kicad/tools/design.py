@@ -119,9 +119,9 @@ for q, n, g, pos in (("Q5", "X", "GATE_X", (91.5, 28.5, 0)), ("Q6", "Y", "GATE_Y
         "12 A, Rds(on) < 17 mOhm @ Vgs -6 V, Vgs max +/-25 V (AO4407A datasheet). Off when the gate is pulled up to the source")
 for r, g, pos in (("R33", "GATE_X", (91.5, 33.5, 0)), ("R34", "GATE_Y", (100.0, 33.5, 0))):
     res(r, "100k", "C25803", g, "V_SERVO", pos, "SERVO OUT", "Gate pull-up to source: motor power OFF unless the DIP switch pulls the gate to GND (Vgs = -5 V / -6 V, ~50 uA)")
-res("R9", "220R", "C22962", "SERVO_X_BUF", "SERVO_X_SIG", (47.0, 12.0, 0), "SERVO OUT", "Signal series R (IO10 = XIAO D10)")
+res("R9", "220R", "C22962", "SERVO_X_BUF", "SERVO_X_SIG", (47.0, 12.0, 0), "SERVO OUT", "Signal series R to the servo header (IO10 via U5)")
 res("R10", "10k", "C25804", "IO10", "GND", (50.0, 12.0, 0), "SERVO OUT", "Hold signal low while GPIO floats at boot")
-res("R11", "220R", "C22962", "SERVO_Y_BUF", "SERVO_Y_SIG", (53.0, 12.0, 0), "SERVO OUT", "Signal series R (IO5 = XIAO D3)")
+res("R11", "220R", "C22962", "SERVO_Y_BUF", "SERVO_Y_SIG", (53.0, 12.0, 0), "SERVO OUT", "Signal series R to the servo header (IO5 via U6)")
 res("R12", "10k", "C25804", "IO5", "GND", (56.0, 12.0, 0), "SERVO OUT", "Hold signal low while GPIO floats at boot")
 
 
