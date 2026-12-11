@@ -51,6 +51,8 @@ Schematic: [PDF](images/schematic.pdf) · [SVG](images/servo-motion-controller.s
 ## Files
 - `servo-motion-controller.kicad_sch/.kicad_pcb`: generated (KiCad 10). Edit the generators in `tools/`, not the files.
 - `lib/`: project-local symbols, footprints and 3D models (JLCPCB/LCSC parts), so the project opens without extra libraries.
+  `lib/servo_gen.kicad_sym` is written by `gen_sch.py` (symbols it renumbers or flattens); `local.pretty` holds a copy
+  of the HRO USB-C footprint whose front silkscreen stops 1 mm inside the board edge.
 - `production/`: Gerbers + drill (`gerbers.zip`), `BOM.csv` (LCSC numbers) and `CPL.csv` for JLCPCB, written by `tools/jlc_export.sh`.
   The CPL already carries JLC's rotation offsets (SOIC-8 / HSOP-8 +270°, SOT-23 / SOT-23-5 / SOT-23-6 +180°) and places
   pin-1-origin parts (J3, J4, K1) at their body centre. SOIC-8, U2 and Q2 were checked in JLC's placement viewer; still review
@@ -81,7 +83,8 @@ GND via, and removes dangling stubs Freerouting leaves behind. Freerouting only 
 so the board stays in JLC's standard via tier (no small-hole surcharge).
 
 ## Status
-ERC 0 errors. DRC 0 errors, 0 unconnected. 30 cosmetic silkscreen warnings remain (overlapping reference text).
+ERC: 0 errors, 0 warnings. DRC (with schematic parity): 0 errors, 0 warnings, 0 unconnected, 0 parity issues.
+`labels.py` moves any reference designator that collides with another part, a label or the board edge.
 **Not bench tested. Not simulated.**
 
 ## Known limits

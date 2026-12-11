@@ -152,7 +152,7 @@ add("Q4", ("Device", "Q_PMOS"), "Package_TO_SOT_SMD:SOT-23", "AO3407A", "C347478
     "Gate on VIN_P: off when PWR_IN is present, on when USB is the only source.",
     renum={"G": "1", "S": "2", "D": "3"})
 add("U3", ("Regulator_Switching", "TPS54202DDC"), "Package_TO_SOT_SMD:SOT-23-6", "TPS54202DDCT", "C2070672", "TPS54202DDCT",
-    {"1": "GND", "2": "SW_3V3", "3": "VIN_LOGIC", "4": "FB_3V3", "5": "EN_3V3", "6": "BST_3V3"},
+    {"1": "GND", "2": "SW_3V3", "3": "VIN_LOGIC", "4": "FB_3V3", "6": "BST_3V3"},   # pin 5 EN floats: see NOCONNECT
     (30.0, 56.0, 0), "3V3 BUCK", "28 V / 2 A buck, 3.3 V. EN floating = enabled (datasheet Table 4-1). DDCT = 250-pc reel of the same die as DDCR. "
     "Do NOT substitute TPS54202H: its EN defaults to disabled, so the 3V3 rail would never start with EN floating")
 cap("C13", "10uF 25V", C0603, "C96446", "VIN_LOGIC", "GND", (25.0, 58.0, 0), "3V3 BUCK", "Input cap: >10 uF ceramic, rated above Vin(max)")
@@ -198,7 +198,7 @@ add("J7", ("Connector_Generic", "Conn_01x06"), "local:PogoPads_1x6_P2.54mm_D1.7"
     "Pull EN low + IO9 low, release EN, then flash. 3V3 pad: power the board from the jig OR from USB/PWR_IN, never both.")
 
 # ---------------------------------------------------------------- USB-C
-add("J6", ("Connector", "USB_C_Receptacle_USB2.0_14P"), "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB-C",
+add("J6", ("Connector", "USB_C_Receptacle_USB2.0_14P"), "local:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB-C",
     "C165948", "TYPE-C-31-M-12",
     {"A1": "GND", "A4": "VBUS", "A5": "CC1", "A6": "USB_DP_RAW", "A7": "USB_DN_RAW", "A9": "VBUS", "A12": "GND",
      "B1": "GND", "B4": "VBUS", "B5": "CC2", "B6": "USB_DP_RAW", "B7": "USB_DN_RAW", "B9": "VBUS", "B12": "GND",
@@ -219,7 +219,7 @@ add("K1", ("Relay", "SANYOU_SRD_Form_A"), "Relay_THT:Relay_SPST_SANYOU_SRD_Serie
     "THT SPST-NO 10 A. Coil pins 2/5, contacts 1 (COM) / 3 (NO). Coil non-polarised.")
 add("R27", ("Device", "R"), "Resistor_SMD:R_1206_3216Metric", "4.7R 1/4W", "C102213", "CR1206F44R70G", {"1": "V_SERVO", "2": "V_RLY"}, (62.0, 33.5, 0), "RELAY",
     "Coil series R. Coil 70 ohm +/-10 %: 5.0 V rail -> 4.69 V (94 %), 6.0 V rail -> 5.62 V (112 %, max 120 %), dropout 4.4 V -> 4.12 V > 3.75 V pull-in")
-add("Q3", ("Transistor_FET", "2N7002"), "Package_TO_SOT_SMD:SOT-23", "AO3400A", "C20917", "AO3400A",
+add("Q3", ("Transistor_FET", "AO3400A"), "Package_TO_SOT_SMD:SOT-23", "AO3400A", "C20917", "AO3400A",
     {"1": "RLY_G", "2": "GND", "3": "RLY_SINK"}, (80.0, 50.0, 0), "RELAY", "Coil low-side switch: AO3400A Rds(on) 48 mohm @2.5 V, so full coil voltage reaches the relay (2N7002 drops ~0.4 V)")
 res("R20", "100R", "C22775", "IO6", "RLY_G", (84.0, 50.0, 0), "RELAY", "Gate series. IO6 (not IO20: IO20 is the UART RX pogo pad and would chatter the relay while flashing)")
 res("R21", "4.7k", "C23162", "RLY_G", "GND", (87.5, 50.0, 0), "RELAY", "Gate pull-down: a floating/pulled-up GPIO at reset -> gate = 0.3 V < Vgs(th,min) 0.65 V, relay stays OFF during boot")
@@ -238,7 +238,7 @@ tp("TP7", "IO7", (80.0, 62.0, 0)); tp("TP8", "RLY_G", (84.0, 62.0, 0))
 for i, (x, y) in enumerate([(3.5, 3.5), (BOARD_W - 3.5, 3.5), (3.5, BOARD_H - 3.5), (BOARD_W - 3.5, BOARD_H - 3.5)], 1):
     add(f"H{i}", ("Mechanical", "MountingHole"), "MountingHole:MountingHole_3.2mm_M3", "M3", None, None, {}, (x, y, 0), "MECH")
 
-NOCONNECT = {("U3", "5"), ("SW3", "3")}   # TPS54202 EN floats = enabled (datasheet Table 4-1); SW3 throw 3 = OFF position, unused
+NOCONNECT = {("U3", "5"): "EN", ("SW3", "3"): "C"}   # (ref, pin) -> pin name, for the board net name; TPS54202 EN floats = enabled (datasheet Table 4-1); SW3 throw 3 = OFF position, unused
 PWR_FLAG_NETS = ["GND", "VIN_RP", "VIN_P", "VBUS", "3V3", "V_SERVO", "VIN_LOGIC", "V_BUF", "V_RLY"]
 
 # net classes for the PCB: name -> (track width, clearance, via dia, via drill, [nets])

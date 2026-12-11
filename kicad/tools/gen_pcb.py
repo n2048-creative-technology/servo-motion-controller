@@ -66,8 +66,11 @@ for p in D.PARTS:
     x, y, rot = LAY.place(p["ref"], p["pos"])
     fp = load_fp(p["fp"])
     fp.SetReference(p["ref"]); fp.SetValue(p["value"])
+    fp.SetFPID(pcbnew.LIB_ID(*p["fp"].split(":")))          # keep the library nickname (schematic parity)
+    fp.SetExcludedFromBOM(not p["lcsc"])                       # same rule as gen_sch.py: no LCSC = test pad / hole
     fp.SetPosition(V(x, y)); fp.SetOrientationDegrees(rot)
-    for key, val in (("LCSC", p["lcsc"]), ("MPN", p["mpn"])):
+    mpn = p["mpn"] or (p["value"] if p["lcsc"] else None)    # same fallback as gen_sch.py
+    for key, val in (("LCSC", p["lcsc"]), ("MPN", mpn), ("Note", p["note"])):
         if val:
             fp.SetField(key, val)
             try: fp.GetField(key).SetVisible(False)
@@ -91,6 +94,11 @@ for ref, (fp, p) in placed.items():
         if pad.GetNet().GetNetname() == "":
             alias = LAY.PAD_ALIAS.get((ref, pad.GetNumber()))
             if alias: pad.SetNet(net(alias))
+
+# no-connect pins: KiCad's schematic gives each one a net "unconnected-(REF-PIN-PadN)"; use the same so parity is clean
+for (ref, pin), pname in D.NOCONNECT.items():
+    for pad in placed[ref][0].Pads():
+        if pad.GetNumber() == pin: pad.SetNet(net(f"unconnected-({ref}-{pname}-Pad{pin})"))
 
 # mounting-hole + shield pads of USB: tie to GND already via pins SH. Nothing else.
 board.Save(PCB)

@@ -4,6 +4,7 @@ Every pin gets a short wire stub + net label (netlist-by-label); sections are la
 Run with host python (kiutils)."""
 import uuid, glob, importlib.util, os, sys, collections
 from kiutils.schematic import Schematic, SchematicSymbol, Connection, Junction, NoConnect, LocalLabel, Text
+from kiutils.items.schitems import GlobalLabel
 from kiutils.symbol import SymbolLib
 from kiutils.items.common import Position, Effects, Font, Property, PageSettings
 from kiutils.items.schitems import SymbolProjectInstance, SymbolProjectPath
@@ -33,23 +34,30 @@ def load_sym(lib, name):
         if s.entryName == name: return s
     raise KeyError(f"{lib}:{name}")
 
+GEN_LIB = "servo_gen"   # project library for symbols this script derives (renumbered / flattened); written at the end
+_gen = []
+
 def lib_symbol(lib, name, renum=None):
+    """Return the symbol to embed. Symbols that are changed here (pins renumbered, or a derived symbol flattened) no
+    longer match KiCad's library copy, which ERC reports (lib_symbol_mismatch / lib_symbol_issues); those are moved to
+    the project library lib/servo_gen.kicad_sym, so the embedded copy and the library copy are identical."""
+    import copy
     key = f"{lib}:{name}" + ("_renum" if renum else "")
     if key in _used: return _used[key]
-    s = load_sym(lib, name)
+    s = copy.deepcopy(load_sym(lib, name))
+    changed = False
     if renum:
-        import copy
-        s = copy.deepcopy(s); s.entryName = name + "_" + "".join(renum.values())
+        s.entryName = name + "_" + "".join(renum.values()); changed = True
         for u in s.units:
             u.entryName = s.entryName
             for p in u.pins:
                 if p.number in renum: p.number = renum[p.number]
-    base = s
     if s.extends and not s.units:           # flatten derived symbols (ERC resolves them badly)
-        base = load_sym(lib, s.extends)
-        s.units = base.units; s.extends = None
+        base = copy.deepcopy(load_sym(lib, s.extends))
+        s.units = base.units; s.extends = None; changed = True
         for u in s.units: u.entryName = s.entryName
-    s.libraryNickname = lib
+    s.libraryNickname = GEN_LIB if changed else lib
+    if changed: _gen.append(s)
     _used[key] = s; sch.libSymbols.append(s)
     return s
 
@@ -60,8 +68,10 @@ def wire(a, b):
     sch.graphicalItems.append(c)
 
 def label(pos, net):
-    l = LocalLabel(); l.text = net; l.position = Position(pos[0], pos[1], 0); l.effects = eff(); l.uuid = str(uuid.uuid4())
-    sch.labels.append(l)
+    # global labels: the net keeps its plain name (a local label would become "/NET"), matching the board and the
+    # net names every tools/ script uses, so schematic parity in DRC is clean
+    l = GlobalLabel(); l.text = net; l.shape = "passive"; l.position = Position(pos[0], pos[1], 0); l.effects = eff()
+    l.uuid = str(uuid.uuid4()); sch.globalLabels.append(l)
 
 def noconnect(pos):
     n = NoConnect(position=Position(*pos)); n.uuid = str(uuid.uuid4()); sch.noConnects.append(n)
@@ -70,7 +80,7 @@ import math
 def place(part, origin):
     lib, name = part["sym"]
     s = lib_symbol(lib, name, part.get("renum"))
-    if part.get("renum"): name = s.entryName
+    name = s.entryName; lib = s.libraryNickname
     src = s
     pins = {}
     style = min((u.styleId for u in src.units if u.unitId in (0, 1) and u.pins), default=1)
@@ -80,7 +90,7 @@ def place(part, origin):
     x0, y0 = g(origin[0]), g(origin[1])
     sym = SchematicSymbol()
     sym.libraryNickname = lib; sym.entryName = name; sym.libName = f"{lib}:{name}"
-    sym.position = Position(x0, y0, 0); sym.unit = 1; sym.inBom = True; sym.onBoard = True
+    sym.position = Position(x0, y0, 0); sym.unit = 1; sym.inBom = bool(part["lcsc"]); sym.onBoard = True   # no LCSC = test pad / hole
     sym.uuid = str(uuid.uuid4())
     props = [Property(key="Reference", value=part["ref"], position=Position(x0 + 2.54, y0 - 6.35, 0), effects=eff()),
              Property(key="Value", value=part["value"], position=Position(x0 + 2.54, y0 - 3.81, 0), effects=eff()),
@@ -161,4 +171,16 @@ for txt, (x, y) in notes:
     t = Text(); t.text = txt; t.position = Position(x, y, 0); t.effects = eff(); t.uuid = str(uuid.uuid4()); sch.texts.append(t)
 
 sch.to_file(f"{OUT}/{NAME}.kicad_sch")
-print("schematic written:", f"{OUT}/{NAME}.kicad_sch", "symbols:", len(sch.schematicSymbols), "labels:", len(sch.labels))
+
+# project library with the derived symbols, and its sym-lib-table entry
+import copy
+gl = SymbolLib(); gl.version = "20241209"; gl.generator = "kicad_symbol_editor"
+for s in _gen:
+    c = copy.deepcopy(s); c.libraryNickname = None; gl.symbols.append(c)
+gl.to_file(f"{OUT}/lib/{GEN_LIB}.kicad_sym")
+tbl = f"{OUT}/sym-lib-table"; t = open(tbl).read()
+if f'(name "{GEN_LIB}")' not in t:
+    t = t.rstrip().rstrip(")") + f'  (lib (name "{GEN_LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/lib/{GEN_LIB}.kicad_sym")(options "")(descr "Symbols derived by tools/gen_sch.py (generated)"))\n)\n'
+    open(tbl, "w").write(t)
+print("derived symbols ->", f"lib/{GEN_LIB}.kicad_sym:", ", ".join(s.entryName for s in _gen))
+print("schematic written:", f"{OUT}/{NAME}.kicad_sch", "symbols:", len(sch.schematicSymbols), "labels:", len(sch.globalLabels))

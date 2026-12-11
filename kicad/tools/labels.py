@@ -41,20 +41,75 @@ for x0, name in ((88.5, "X"), (94.5, "Y")):
     for i, s in enumerate(("-", "+", "S")): text(s, x0 - 2.4, 2.9 + 2.54 * i, 0, 1.0)
     text("SERVO " + name, x0 + 2.6, 5.4, 90, 0.8)
 # relay terminal J5: pin1 NO (y 51.1), pin2 COM (y 46.0)
-text("NO", 105.0, 54.6, 0, 1.0); text("COM", 105.0, 41.6, 0, 1.0); text("RELAY 10A", 109.0, 36.8, 0, 0.9)
+text("NO", 106.0, 54.6, 0, 1.0); text("COM", 105.0, 41.6, 0, 1.0); text("RELAY 10A", 109.0, 36.8, 0, 0.9)
 # USB-C
 text("USB-C", 55.0, 71.8, 0, 1.0)
 # pogo pads J7: GND 3V3 EN IO9 TX RX (TX = IO21, RX = IO20) -- labels to the right of each pad
 for i, s in enumerate(("GND", "3V3", "EN", "IO9", "TX", "RX")): text(s, 25.6, 60.0 + 2.54 * i, 0, 0.9, just="l")
 text("PROG", 27.5, 57.6, 0, 0.9)
 # buttons
-text("BOOT", 81.0, 59.8, 0, 0.9); text("RESET", 81.0, 67.8, 0, 0.9)
+text("SW1 BOOT", 81.0, 59.8, 0, 0.9); text("SW2 RESET", 81.0, 67.8, 0, 0.9)
 # DIP switch SW3
 text("1 MOTOR X", 12.6, 49.5, 90, 0.8); text("2 MOTOR Y", 14.1, 49.5, 90, 0.8)
-text("MAIN", 9.0, 57.0, 0, 0.9); text("ON  OFF", 9.0, 67.2, 0, 0.8)
+text("SW3 MAIN", 9.0, 57.0, 0, 0.9); text("ON  OFF", 9.0, 67.2, 0, 0.8)
 # LEDs
-for ref, s, dx, dy in (("D3", "SERVO", 0, 2.0), ("D7", "RELAY", 0, 2.0), ("D8", "3V3", 0, 2.0), ("D9", "STATUS", 0, -2.0)):
+for ref, s, dx, dy in (("D3", "SERVO", 0, 2.0), ("D7", "RELAY", 0, 2.0), ("D8", "3V3", 0, 2.0), ("D9", "D9 STATUS", 0, -2.0)):
     f = b.FindFootprintByReference(ref); p = f.GetPosition(); text(s, T(p.x) + dx, T(p.y) + dy, 0, 0.8)
+# refs now carried by the labels above
+for ref in ("SW1", "SW2", "SW3", "D9"): b.FindFootprintByReference(ref).Reference().SetVisible(False)
+# SW4's own "ON" text sits on its pads (the switch body is marked ON anyway)
+for g in b.FindFootprintByReference("SW4").GraphicalItems():
+    if g.GetClass() == "PCB_TEXT" and g.GetLayer() == pcbnew.F_SilkS: g.SetText(" ")
+# --- reference designators: move any that overlap pads, silkscreen, other text or the board edge
+def rect(bb, m=0.0): return (T(bb.GetLeft()) - m, T(bb.GetTop()) - m, T(bb.GetRight()) + m, T(bb.GetBottom()) + m)
+def hit(a, c): return a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+eb = rect(b.GetBoardEdgesBoundingBox(), -0.6)          # silk keeps 0.6 mm inside the edge
+obst = []                                              # (rect, owner ref or None)
+for f in b.GetFootprints():
+    for p in f.Pads(): obst.append((rect(p.GetBoundingBox(), 0.08), f.GetReference()))
+    for g in f.GraphicalItems():
+        if g.GetLayer() == pcbnew.F_SilkS:
+            if g.GetClass() == "PCB_TEXT" and not g.GetShownText(False).strip(): continue
+            if g.GetClass() == "PCB_SHAPE" and g.GetShape() == pcbnew.SHAPE_T_SEGMENT:
+                a, c = g.GetStart(), g.GetEnd(); w = T(g.GetWidth()) / 2 + 0.1
+                obst.append(((min(T(a.x), T(c.x)) - w, min(T(a.y), T(c.y)) - w, max(T(a.x), T(c.x)) + w, max(T(a.y), T(c.y)) + w), f.GetReference()))
+            else:
+                obst.append((rect(g.GetBoundingBox(), 0.1), f.GetReference()))
+for d in b.GetDrawings():
+    if d.GetLayer() == pcbnew.F_SilkS: obst.append((rect(d.GetBoundingBox(), 0.1), None))
+for h in [f for f in b.GetFootprints() if f.GetReference().startswith("H")]:
+    obst.append((rect(h.GetBoundingBox(False), 0.0), h.GetReference()))
+refs = [f for f in b.GetFootprints() if f.Reference().IsVisible() and f.GetLayer() == pcbnew.F_Cu]
+placed_refs = {}
+def ok(ref, r, own=True):
+    # own=False: ignore the part's own pads/outline (the library's default spot already clears them; a bounding box
+    # is stricter than KiCad's glyph-level check)
+    if not (eb[0] <= r[0] and r[2] <= eb[2] and eb[1] <= r[1] and r[3] <= eb[3]): return False
+    if any(hit(r, o) for o, owner in obst if own or owner != ref): return False
+    return not any(hit(r, q) for k, q in placed_refs.items() if k != ref)
+moved = []
+for f in sorted(refs, key=lambda f: f.GetReference()):
+    fld = f.Reference(); ref = f.GetReference()
+    if ok(ref, rect(fld.GetBoundingBox()), own=False): placed_refs[ref] = rect(fld.GetBoundingBox()); continue
+    cb = f.GetCourtyard(pcbnew.F_CrtYd).BBox() if f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else f.GetBoundingBox(False)
+    l, t, r_, bt = rect(cb); cx, cy = (l + r_) / 2, (t + bt) / 2
+    h = T(fld.GetTextHeight()); p0 = fld.GetPosition(); a0 = fld.GetTextAngleDegrees()
+    cands = []
+    for d in (0.0, 0.4, 0.8, 1.2, 1.6):
+        cands += [(cx, t - h / 2 - 0.15 - d, 0), (cx, bt + h / 2 + 0.15 + d, 0),
+                  (l - h / 2 - 0.15 - d, cy, 90), (r_ + h / 2 + 0.15 + d, cy, 90)]
+        for sx in (-1.5, 1.5, -3.0, 3.0):
+            cands += [(cx + sx, t - h / 2 - 0.15 - d, 0), (cx + sx, bt + h / 2 + 0.15 + d, 0)]
+    for sz, (x, y, a) in [(sz, c) for sz in (h, 0.8) for c in cands]:    # crowded spots: retry at 0.8 mm text
+        fld.SetTextSize(pcbnew.VECTOR2I(MM(sz), MM(sz))); fld.SetTextAngleDegrees(a); fld.SetPosition(V(x, y))
+        if ok(ref, rect(fld.GetBoundingBox())): moved.append(ref + ("(0.8)" if sz != h else "")); break
+    else:
+        fld.SetTextSize(pcbnew.VECTOR2I(MM(h), MM(h)))
+        fld.SetTextAngleDegrees(a0); fld.SetPosition(p0)      # nothing better: keep the library position
+        print("labels: no free spot for", ref, "(kept)")
+    placed_refs[ref] = rect(fld.GetBoundingBox())
+print("labels: references moved:", " ".join(moved))
+
 # credit on the bottom side (mirrored so it reads correctly from behind)
 text("Servo Motion Controller rev D", 57.5, 33.0, 0, 1.2, pcbnew.B_SilkS)
 text("designed by Mauricio van der Maesen de Sombreff, 2026", 57.5, 35.2, 0, 1.0, pcbnew.B_SilkS)
