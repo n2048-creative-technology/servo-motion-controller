@@ -67,13 +67,15 @@ different mechanical range.
 
 ### Custom PCB (KiCad)
 
-A purpose-built 2-layer controller board (rev D, 115 × 84 mm, four M3 corner
+A purpose-built 2-layer controller board (rev E, 115 × 84 mm, four M3 corner
 holes) that replaces the XIAO, the separate servo supply and the relay module
 with one board and one DC input. KiCad 10 project, production files for
 JLCPCB (Gerbers, BOM with LCSC numbers, CPL) and a full description live in
-[kicad/README.md](kicad/README.md).
+[kicad/README.md](kicad/README.md). The whole board is generated from Python
+scripts (`kicad/tools/build.sh`); the power copper is routed by hand following the
+TI and Espressif layout guidance, so all high-current paths stay on the top layer.
 
-<img src="kicad/images/pcb-iso.png" alt="3D render of the rev D controller PCB: screw terminals for power in/out and relay on the sides, servo headers at the top, ESP32-C3 module bottom right" width="640">
+<img src="kicad/images/pcb-iso.png" alt="3D render of the rev E controller PCB: screw terminals for power in/out and relay on the sides, servo headers at the top, ESP32-C3 module bottom right" width="640">
 
 <img src="kicad/images/pcb-top-flat.png" alt="Top view of the PCB with silkscreen labels" width="420"> <img src="kicad/images/pcb-bottom.png" alt="Bottom view of the PCB" width="420">
 

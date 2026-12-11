@@ -55,8 +55,9 @@ Schematic: [PDF](images/schematic.pdf) · [SVG](images/servo-motion-controller.s
   of the HRO USB-C footprint whose front silkscreen stops 1 mm inside the board edge.
 - `production/`: Gerbers + drill (`gerbers.zip`), `BOM.csv` (LCSC numbers) and `CPL.csv` for JLCPCB, written by `tools/jlc_export.sh`.
   The CPL already carries JLC's rotation offsets (SOIC-8 / HSOP-8 +270°, SOT-23 / SOT-23-5 / SOT-23-6 +180°) and places
-  pin-1-origin parts (J3, J4, K1) at their body centre. SOIC-8, U2 and Q2 were checked in JLC's placement viewer; still review
-  every part there before ordering. THT parts (relay, screw terminals, headers, slide switch) are in the files for JLC's
+  pin-1-origin parts (J3, J4, K1) at their body centre. SOIC-8, U2 and Q2 were checked in JLC's placement viewer for rev D; for
+  rev E the moved parts were checked again (D2 cathode on the SW side, pin 1 of Q5 / Q6 / Q8 / U2, C1 / C11 polarity).
+  Still review every part there before ordering. THT parts (relay, screw terminals, headers, slide switch) are in the files for JLC's
   through-hole assembly; drop them from the CPL if you'd rather hand-solder them.
 - `images/`: 3D renders (`kicad-cli pcb render`, see `tools/render.sh`), schematic PDF / SVG / PNG.
 - `erc.json`, `drc.json`: latest check reports.
@@ -90,7 +91,9 @@ All vias are 0.3 mm drill or larger, so the board stays in JLC's standard via ti
 
 ## Status
 ERC: 0 errors, 0 warnings. DRC (with schematic parity): 0 errors, 0 warnings, 0 unconnected, 0 parity issues.
-`labels.py` moves any reference designator that collides with another part, a label or the board edge.
+`labels.py` moves any reference designator that collides with another part, a label or the board edge; one with no
+free spot is hidden on the silkscreen (it stays on the fab layer). Power paths, decoupling distances and buck loops were
+measured on the routed board (all high-current nets top-layer only).
 **Not bench tested. Not simulated.**
 
 ## Known limits
