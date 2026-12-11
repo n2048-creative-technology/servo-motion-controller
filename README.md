@@ -30,6 +30,12 @@ for:
 
 ## Hardware
 
+There are two ways to build the hardware: a **XIAO dev board with off-the-shelf
+modules** (below), or the project's own **custom PCB** in [`kicad/`](kicad/)
+(see [Custom PCB](#custom-pcb-kicad) further down).
+
+### XIAO dev board
+
 Two supported boards, one firmware — pick the matching PlatformIO
 environment (`seeed_xiao_esp32c3` or `seeed_xiao_esp32s3`) when building/flashing.
 
@@ -58,6 +64,47 @@ widths used in other projects in this workspace. Adjust min/max angle and
 pulse width in the web UI's Settings tab to match each of your actual servos —
 pan and tilt are calibrated separately, since a tilt servo usually has a
 different mechanical range.
+
+### Custom PCB (KiCad)
+
+A purpose-built 2-layer controller board (rev C, 115 × 84 mm, four M3 corner
+holes) that replaces the XIAO, the separate servo supply and the relay module
+with one board and one DC input. KiCad 10 project, production files for
+JLCPCB (Gerbers, BOM with LCSC numbers, CPL) and a full description live in
+[kicad/README.md](kicad/README.md).
+
+<img src="kicad/images/pcb-iso.png" alt="3D render of the rev C controller PCB: screw terminals for power in/out and relay on the sides, servo headers at the top, ESP32-C3 module bottom right" width="640">
+
+<img src="kicad/images/pcb-top-flat.png" alt="Top view of the PCB with silkscreen labels" width="420"> <img src="kicad/images/pcb-bottom.png" alt="Bottom view of the PCB" width="420">
+
+What's on it:
+
+- **ESP32-C3-WROOM-02U** (4 MB flash, U.FL connector: needs an external
+  2.4 GHz antenna), BOOT / RESET buttons, native USB-C for flashing and the
+  serial monitor, plus pogo-pin pads (GND, 3V3, EN, IO9, TX, RX) for a
+  programming jig.
+- **5-12 V DC input** on a screw terminal: 7 A fuse, P-FET reverse-polarity
+  block (a reversed supply just leaves the board off), TVS, and a main
+  ON/OFF slide switch driving a P-FET load switch. A switched pass-through
+  terminal (PWR OUT) carries the input on.
+- **Servo rail**: TPS54560B buck, 5 A, **5.0 V by default, 6.0 V** by
+  removing jumper SJ1. Two 3-pin servo headers (X / pan, Y / tilt) with
+  5 V-logic signal buffers, and a **DIP switch that cuts motor power per
+  connector** (through P-FETs, so the switch carries no motor current).
+- **3.3 V logic rail**: TPS54202 buck, fed from either the DC input or USB-C
+  via ideal-diode P-FETs, so the board can be flashed from USB alone.
+- **10 A relay** (Songle SRD-05VDC-SL-A, SPST-NO) on a screw terminal for the
+  light. Low-voltage loads only (≤ 28 VDC / low-voltage AC); the board is
+  not designed for mains. The relay coil runs from the servo rail.
+- Status LEDs for 3V3, servo rail, relay and a firmware status LED (GPIO3);
+  test points on all rails and spare GPIOs.
+
+Servo pins match the `seeed_xiao_esp32c3` build (IO10 = pan, IO5 = tilt).
+**The relay is on IO6 on the PCB, not GPIO20 as in the XIAO build** (IO20 is
+the UART RX pad and would chatter the relay while flashing), so the firmware
+still needs a PCB pin profile before the relay works on this board. The PCB
+passes ERC and DRC but has **not been built or bench-tested yet**.
+Schematic: [PDF](kicad/images/schematic.pdf).
 
 ## Access point
 
