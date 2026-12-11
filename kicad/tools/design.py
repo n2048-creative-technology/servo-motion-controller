@@ -34,21 +34,23 @@ def tp(ref, net, pos):
     add(ref, ("Connector", "TestPoint"), "TestPoint:TestPoint_Pad_D1.5mm", net, None, None, {"1": net}, pos, "TEST")
 
 # ---------------------------------------------------------------- POWER INPUT
-add("J1", (JC, "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_IN 9-12V DC any polarity",
-    "C474952", "KF128-5.08-2P", {"1": "VIN_A", "2": "VIN_B"}, (5.5, 20.0, 270), "POWER IN",
-    "THT 2-pos 5.08 mm screw terminal. NO polarity: the GBU806 bridge makes the board polarity-proof")
+add("J1", (JC, "Conn_01x02"), JLC + "CONN-TH_P5.08_KF128-5.08-2P", "PWR_IN 5-12V DC",
+    "C474952", "KF128-5.08-2P", {"1": "VIN_A", "2": "GND"}, (5.5, 20.0, 270), "POWER IN",
+    "THT 2-pos 5.08 mm screw terminal. Pin1 = +, pin2 = GND. Reverse polarity is BLOCKED by P-FET Q8 (board stays unpowered, nothing is damaged)")
 add("F1", ("Device", "Fuse"), "Fuse:Fuse_Littelfuse-NANO2-451_453", "7A fast", "C99548", "0451007.MRL",
     {"1": "VIN_A", "2": "VIN_AF"}, (16.0, 20.0, 0), "POWER IN",
-    "Littelfuse NANO2 451 7 A 125 V, 2410. In series with ONE input lead it protects the bridge for either polarity. 7 A fast fuse protects the GBU806 (8 A only with a heatsink)")
-add("BR1", ("Device", "D_Bridge_+AA-"), "Diode_THT:Diode_Bridge_Vishay_GBU", "GBU806 8A 600V", "C364257", "GBU806",
-    {"1": "VIN_BR", "2": "VIN_AF", "3": "VIN_B", "4": "GND"}, (20.0, 6.0, 90), "POWER IN",
-    "Embedded full-wave bridge rectifier GBU806 (8 A / 600 V, pins: 1 = +, 2 = AC, 3 = AC, 4 = -, 5.08 mm pitch per MDD datasheet). "
-    "Any input polarity -> VIN_BR positive, GND negative. Two silicon diodes conduct in series: ~1.8-2 V drop at several A")
+    "Littelfuse NANO2 451 7 A 125 V, 2410. Protects the input path (servo buck 5 A + logic + relay coil)")
+add("Q8", ("Transistor_FET", "IRF7404"), "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "AO4407A", "C16072", "AO4407A",
+    {"1": "VIN_RP", "2": "VIN_RP", "3": "VIN_RP", "4": "Q8_G", "5": "VIN_AF", "6": "VIN_AF", "7": "VIN_AF", "8": "VIN_AF"},
+    (27.0, 12.0, 0), "POWER IN",
+    "REVERSE-POLARITY BLOCK: P-FET, drain = input side, source = load side, gate to GND. Correct polarity: body diode charges the source, Vgs = -(Vin-0.4 V), "
+    "FET on (13 mOhm @ -10 V, < 17 mOhm @ -6 V; 25 V gate rating, AO4407A datasheet). Reversed: body diode and channel both block. Works from 5 V")
+res("R38", "10k", "C25804", "Q8_G", "GND", (27.0, 17.0, 0), "POWER IN", "Q8 gate to GND (limits gate transients)")
 add("Q1", ("Transistor_FET", "IRF7404"), "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "AO4407A", "C16072", "AO4407A",
-    {"1": "VIN_BR", "2": "VIN_BR", "3": "VIN_BR", "4": "Q1_G", "5": "VIN_P", "6": "VIN_P", "7": "VIN_P", "8": "VIN_P"},
+    {"1": "VIN_RP", "2": "VIN_RP", "3": "VIN_RP", "4": "Q1_G", "5": "VIN_P", "6": "VIN_P", "7": "VIN_P", "8": "VIN_P"},
     (27.0, 20.0, 180), "POWER IN",
     "MAIN SWITCH: P-FET high-side load switch (source = bridge output, drain = board). 12 A / 13 mOhm @ Vgs -10 V, Vgs max +/-25 V (AO4407A datasheet)")
-res("R1", "470k", "C23178", "Q1_G", "VIN_BR", (23.0, 26.5, 0), "POWER IN", "Gate pull-up to source: switch OFF by default")
+res("R1", "470k", "C23178", "Q1_G", "VIN_RP", (23.0, 26.5, 0), "POWER IN", "Gate pull-up to source: switch OFF by default")
 res("R32", "47k", "C25819", "Q1_G", "SW_MAIN", (25.0, 30.0, 0), "POWER IN", "Gate pull-down through the general ON/OFF switch SW3. Divider 47k/(470k+47k): Vgs = -0.91 x Vin (-6.4 V @ 7 V in)")
 cap("C25", "100nF 50V", C0603, "C14663", "Q1_G", "VIN_P", (27.0, 30.0, 0), "POWER IN", "Gate-drain cap + 47k = slow turn-on (~7 ms): limits inrush into ~900 uF of bulk")
 add("SW3", ("Switch", "SW_SPDT"), JLC + "SW-TH_MSK12C02", "BOARD ON/OFF", "C431540", "MSK12C02",
@@ -59,7 +61,7 @@ add("SW4", ("Switch", "SW_DIP_x02"), JLC + "SW-SMD_4P_DSHP02TSGET", "MOTOR POWER
     "Double DIP switch (25 mA / 24 V rating: signal only). Switch 1 ON = servo connector J3 powered, switch 2 ON = J4 powered. "
     "The switches pull the gates of the per-connector load switches Q5/Q6 to GND; the motor current never passes through the DIP switch")
 add("D1", ("Device", "D_Zener"), "Diode_SMD:D_SMB", "SMBJ12A", "C113985", "SMBJ12A",
-    {"1": "VIN_BR", "2": "GND"}, (33.5, 13.5, 0), "POWER IN", "Unidirectional TVS on the bridge output (before the main switch), 12 V standoff, Vc 19.9 V")
+    {"1": "VIN_RP", "2": "GND"}, (33.5, 13.5, 0), "POWER IN", "Unidirectional TVS after the reverse-polarity FET (before the main switch), 12 V standoff, Vc 19.9 V")
 add("C1", ("Device", "C_Polarized"), CP63, "100uF 25V", "C72477", "RVT1E101M0607",
     {"1": "VIN_P", "2": "GND"}, (35.0, 22.0, 0), "POWER IN", "Bulk at input")
 cap("C2", "22uF 25V", C1206, "C12891", "VIN_P", "GND", (40.5, 24.0, 90), "POWER IN", "TPS54560B input cap")
@@ -138,8 +140,12 @@ add("D11", ("Device", "D_Zener"), "Diode_SMD:D_SMB", "SMBJ6.5A", "C10206", "SMBJ
     "Clamps servo regeneration / back-EMF spikes (buck cannot sink current). 6.5 V standoff, ~7.2 V breakdown")
 
 # ---------------------------------------------------------------- 3V3 LOGIC SUPPLY (TPS54202, 28 V max)
-add("D4", ("Device", "D_Schottky"), SOD123, "B5819W", "C8598", "B5819W SL",
-    {"1": "VIN_LOGIC", "2": "VIN_P"}, (20.0, 48.0, 0), "3V3 BUCK", "OR-ing: PWR_IN -> logic")
+add("Q7", ("Device", "Q_PMOS"), "Package_TO_SOT_SMD:SOT-23", "AO3407A", "C347478", "AO3407A",
+    {"1": "VBUS", "2": "VIN_LOGIC", "3": "VIN_P"}, (20.0, 48.0, 0), "3V3 BUCK",
+    "Ideal-diode OR-ing of PWR_IN into the logic rail (replaces a Schottky: its 0.3-0.4 V drop would leave the TPS54202 at ~4.4 V from a 5 V input, below its 4.5 V minimum). "
+    "Gate on VBUS: on when USB is absent, off (blocks back-feed into PWR_IN) when USB alone powers the board.",
+    renum={"G": "1", "S": "2", "D": "3"})
+res("R35", "100k", "C25803", "VBUS", "GND", (23.5, 48.0, 0), "3V3 BUCK", "Q7 gate defined low when no USB is plugged in (ESD diode leakage would otherwise float it)")
 add("Q4", ("Device", "Q_PMOS"), "Package_TO_SOT_SMD:SOT-23", "AO3407A", "C347478", "AO3407A",
     {"1": "VIN_P", "2": "VIN_LOGIC", "3": "VBUS"}, (20.0, 52.0, 0), "3V3 BUCK",
     "Ideal-diode OR-ing (AO3407A: Vgs max +/-20 V, so 12 V on the gate is safe) of USB VBUS (no 0.4 V Schottky drop; TPS54202 UVLO rising is up to 4.4 V). "
@@ -232,11 +238,11 @@ for i, (x, y) in enumerate([(3.5, 3.5), (BOARD_W - 3.5, 3.5), (3.5, BOARD_H - 3.
     add(f"H{i}", ("Mechanical", "MountingHole"), "MountingHole:MountingHole_3.2mm_M3", "M3", None, None, {}, (x, y, 0), "MECH")
 
 NOCONNECT = {("U3", "5"), ("SW3", "3")}   # TPS54202 EN floats = enabled (datasheet Table 4-1); SW3 throw 3 = OFF position, unused
-PWR_FLAG_NETS = ["GND", "VIN_BR", "VIN_P", "VBUS", "3V3", "V_SERVO", "VIN_LOGIC", "V_BUF", "V_RLY"]
+PWR_FLAG_NETS = ["GND", "VIN_RP", "VIN_P", "VBUS", "3V3", "V_SERVO", "VIN_LOGIC", "V_BUF", "V_RLY"]
 
 # net classes for the PCB: name -> (track width, clearance, via dia, via drill, [nets])
 NETCLASSES = {
-    "PWR_HI": (2.0, 0.2, 1.0, 0.5, ["VIN_A", "VIN_B", "VIN_AF", "VIN_BR", "VIN_P", "V_SERVO", "SW_SRV", "MOT_X", "MOT_Y"]),
+    "PWR_HI": (2.0, 0.2, 1.0, 0.5, ["VIN_A", "VIN_AF", "VIN_RP", "VIN_P", "V_SERVO", "SW_SRV", "MOT_X", "MOT_Y"]),
     "PWR_MID": (0.6, 0.2, 0.8, 0.4, ["3V3", "VIN_LOGIC", "VBUS", "SW_3V3"]),
     "RELAY_10A": (3.0, 0.5, 1.0, 0.5, ["RLY_COM", "RLY_NO"]),
 }

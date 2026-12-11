@@ -33,7 +33,7 @@ for f in b.GetFootprints():
 
 # --- connector / control labels
 # J1 power in (left edge): terminal opening faces the left edge, pins 1/2 at y 13.5 / 18.5
-text("PWR IN", 13.4, 16.0, 90, 1.0); text("9-12V DC", 14.9, 16.0, 90, 0.9); text("ANY POLARITY", 16.4, 16.0, 90, 0.8)
+text("+", 13.4, 13.46, 0, 1.4); text("-", 13.4, 18.54, 0, 1.4); text("PWR IN", 15.6, 16.0, 90, 1.0); text("5-12V DC", 17.1, 16.0, 90, 0.9)
 # J2 power out: pin1 = +, pin2 = -
 text("+", 13.4, 32.5, 0, 1.4); text("-", 13.4, 37.5, 0, 1.4); text("PWR OUT", 15.2, 35.0, 90, 1.0)
 # servo headers (vertical): 1 GND, 2 V+, 3 signal; labels left of each pin

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-11T00:12:18",
+    "date": "2026-12-11T08:56:53",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -29,18 +29,33 @@
     "sheets": [
         {
             "path": "/",
-            "uuid_path": "/ea9f3ad1-740d-44a6-9eb1-2012dbd754fa",
+            "uuid_path": "/8c2ee2fc-a4a5-4037-b99c-b6feae91a3a1",
             "violations": [
+                {
+                    "description": "Symbol 'Q_PMOS_123' not found in symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol Q7 [Q_PMOS_123]",
+                            "pos": {
+                                "x": 0.3048,
+                                "y": 3.5052
+                            },
+                            "uuid": "37987b0d-26c9-4d6d-ad57-1ec2fd9743ae"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
                 {
                     "description": "Symbol 'Q_PMOS_123' not found in symbol library 'Device'",
                     "items": [
                         {
                             "description": "Symbol Q4 [Q_PMOS_123]",
                             "pos": {
-                                "x": 0.5588,
-                                "y": 2.9337
+                                "x": 0.8255,
+                                "y": 3.5052
                             },
-                            "uuid": "149e708c-80f9-4bd7-8100-dd01864e8656"
+                            "uuid": "d1659e11-67cc-4810-93b8-97391de866ad"
                         }
                     ],
                     "severity": "warning",
@@ -55,7 +70,7 @@
                                 "x": 2.3114,
                                 "y": 1.8796
                             },
-                            "uuid": "597284c7-391c-4d3e-a900-4381ac97b897"
+                            "uuid": "c2e77f5a-311a-4158-9a02-522f2fc61905"
                         }
                     ],
                     "severity": "warning",
@@ -70,7 +85,7 @@
                                 "x": 2.5654,
                                 "y": 5.1181
                             },
-                            "uuid": "e6a414e3-3fe2-4283-9337-c672ffb051f3"
+                            "uuid": "bd397dcc-d726-4ccf-9467-633806acd7ce"
                         }
                     ],
                     "severity": "warning",

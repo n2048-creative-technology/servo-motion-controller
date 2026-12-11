@@ -377,15 +377,11 @@
       },
       {
         "netclass": "PWR_HI",
-        "pattern": "VIN_B"
-      },
-      {
-        "netclass": "PWR_HI",
         "pattern": "VIN_AF"
       },
       {
         "netclass": "PWR_HI",
-        "pattern": "VIN_BR"
+        "pattern": "VIN_RP"
       },
       {
         "netclass": "PWR_HI",
