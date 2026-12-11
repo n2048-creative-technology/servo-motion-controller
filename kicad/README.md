@@ -99,7 +99,7 @@ measured on the routed board (all high-current nets top-layer only).
 **Not bench tested. Not simulated.**
 
 ## Known limits
-- Relay: 10 A at 28 VDC / 125-240 VAC resistive (Songle datasheet). Not designed for mains: contact clearances are too small. RLY_COM / RLY_NO traces are 3.0 mm wide on 2 oz copper (IPC-2221 asks 3.6 mm for 10 A / 10 C rise).
+- Relay: 10 A at 28 VDC / 125-240 VAC resistive (Songle datasheet). **Not designed for mains (220-240 VAC): do not connect mains to J5**, see the [warning](doc/README.md). Contact clearances are too small. RLY_COM / RLY_NO traces are 3.0 mm wide on 2 oz copper (IPC-2221 asks 3.6 mm for 10 A / 10 C rise).
 - Input: 5-12 V DC. Wrong polarity is blocked (board stays off), not corrected. From 5 V in the servo rail sags to about 4.3-4.5 V (the TPS54560B needs about 5.7 V in for a 5.0 V output); the 3.3 V logic rail is fine down to 4.5 V in.
 - The servo buffers' behaviour while the servo rail is off (back-power) has not been checked. The relay contact pinout comes from the Songle drawing as read from the PDF, not verified on hardware.
 

@@ -5,6 +5,21 @@ Each diagram is checked automatically against that netlist while it is drawn (`t
 
 The KiCad schematic [`../servo-motion-controller.kicad_sch`](../servo-motion-controller.kicad_sch) is grouped the same way: ten framed, numbered blocks with no overlapping symbols. ([PDF](../images/schematic.pdf))
 
+> ## ⚠ WARNING: do not switch mains (220-240 VAC) with this board
+>
+> The relay part itself (Songle SRD-05VDC-SL-A) is rated 10 A at 240 VAC resistive (TUV), 10 A at 125 VAC and 28 VDC (UL), 250 VAC maximum. **The board is not designed for mains.**
+>
+> - **Clearance and creepage:** the layout uses normal DC spacing. Mains needs about 2.5 mm between live copper and low-voltage copper (basic insulation), 5 mm or more for reinforced insulation, and slots under the relay. None of that is implemented, and the real gaps between the relay pads and the coil/logic copper were not measured.
+> - **Insulation:** the relay gives 1500 VAC between coil and contacts and 1000 VAC across open contacts (datasheet). That is basic insulation, not reinforced.
+> - **Tracks:** the relay tracks are 3.0 mm on 2 oz copper; IPC-2221 asks for about 3.6 mm at 10 A with a 10 C rise.
+> - **Terminal J5:** its mains rating and pitch for 230 V were not checked.
+> - **Same board as the logic side:** the ESP32, USB-C port (and any PC plugged into it) and your hands share the board. A creepage or contact fault would put mains on the logic side.
+> - **Inductive loads** (motors, transformers, lamp drivers, inrush): the datasheet allows only 3 A at 120 VAC at cos phi 0.4. Derate heavily.
+> - **No mains safety test, enclosure or certification.**
+>
+> **Use J5 only for low-voltage DC loads (up to 28 V, 10 A).** To switch 220 V, let J5 drive the coil of an external mains-rated contactor or relay module, or a mains SSR in a separate enclosure, so mains never touches this PCB. A mains-capable version needs a redesign: reinforced-insulation relay, slots, 6 mm or wider clearances and thicker copper.
+
+
 ## Overview
 
 ```
@@ -233,7 +248,7 @@ K1 is a Songle SRD-05VDC-SL-A (5 V coil, one normally-open contact, 10 A at 28 V
 - **Coil supply:** from V_SERVO through R27 (4.7 ohm), which gives the 70 ohm coil 4.69 V on the 5 V rail. The relay therefore only works while the servo rail is on.
 - **Flyback:** D6 (1N4148W) across the coil absorbs the voltage spike when the coil turns off.
 - **Indicator:** R22 and D7 light a yellow-green LED while the coil is energised.
-- **Limits:** do not use it as a mains relay without suitable clearances and an enclosure. The board has no mains-rated clearances or slots. The relay tracks (3.0 mm on 2 oz copper, per the repo README) are narrower than the 3.6 mm IPC-2221 asks for 10 A at a 10 C rise. Use at least 1.5 mm2 wire on J5.
+- **Limits:** this relay output is for low-voltage DC loads (up to 28 V, 10 A). **Do not connect mains (220-240 VAC) to J5.** See the mains warning at the top of this page.
 
 
 | Ref | Part | LCSC | Why it is there |
